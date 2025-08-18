@@ -10,9 +10,9 @@ const app: Application = express();
 app.use(
   cors({
     origin: [
-      "http://localhost:3000",
+      "http://localhost:3002",
       "https://gadget-grid-admin.vercel.app",
-      "http://localhost:4000",
+      "http://localhost:3000",
       "http://192.168.0.112:3000",
     ],
     credentials: true,

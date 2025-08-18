@@ -3,103 +3,129 @@ import { Types } from "mongoose";
 import { TUniversity } from "./university.interface";
 import University from "./university.model";
 import slugify from "slugify";
+import catchAsync from "../../utils/catchAsync";
+import AppError from "../../../errors/AppError";
+import httpStatus from "http-status";
 
 // Create University Controller
-export const createUniversity = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-  try {
-    const {
-      name,
-      short_name,
-      country,
-      city,
-      state_province,
-      logo_url,
-      banner_image_url,
-      website_url,
-      established_year,
-      university_type,
-      accreditation,
-      ranking_national,
-      ranking_international,
-      total_students,
-      international_students,
-      description,
-      facilities,
-      is_featured,
-      is_active,
-    } = req.body as TUniversity;
+export const createUniversity = catchAsync(
+  async (req: Request, res: Response) => {
+    const payload = req.body as TUniversity;
+    //   const { email } = req.user;
 
     // Validate required fields
-    if (!name || !short_name || !country || !city || !university_type) {
-      res.status(400).json({
-        success: false,
-        message:
-          "Name, short_name, country, city, and university_type are required fields",
-      });
-      return;
+    if (
+      !payload.name ||
+      !payload.short_name ||
+      !payload.country ||
+      !payload.city ||
+      !payload.university_type
+    ) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Name, short_name, country, city, and university_type are required fields"
+      );
     }
 
     // Validate university_type
     const validUniversityTypes = ["public", "private", "international"];
-    if (!validUniversityTypes.includes(university_type)) {
-      res.status(400).json({
-        success: false,
-        message:
-          "University type must be one of: public, private, international",
-      });
-      return;
+    if (!validUniversityTypes.includes(payload.university_type)) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "University type must be one of: public, private, international"
+      );
     }
 
     // Validate ObjectId for country
-    if (!Types.ObjectId.isValid(country)) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid country ID format",
-      });
-      return;
+    if (!Types.ObjectId.isValid(payload.country)) {
+      throw new AppError(httpStatus.BAD_REQUEST, "Invalid country ID format");
     }
 
-    // Create new university document
-    const university = new University({
-      name,
-      slug: slugify(name, { trim: true, lower: true }),
-      short_name,
-      country,
-      city,
-      state_province,
-      logo_url,
-      banner_image_url,
-      website_url,
-      established_year,
-      university_type,
-      accreditation,
-      ranking_national,
-      ranking_international,
-      total_students,
-      international_students,
-      description,
-      facilities,
-      is_featured: is_featured ?? false,
-      is_active: is_active ?? true,
+    // Check if university already exists
+    const exists = await University.findOne({ name: payload.name });
+    if (exists) {
+      throw new AppError(httpStatus.CONFLICT, "University already exists");
+    }
+
+    // Create university
+    const result = await University.create({
+      ...payload,
     });
 
-    // Save university to database
-    const savedUniversity = await university.save();
-
-    res.status(201).json({
+    // Send response
+    res.status(httpStatus.OK).json({
       success: true,
+      statusCode: httpStatus.OK,
       message: "University created successfully",
-      data: savedUniversity,
-    });
-  } catch (error) {
-    console.error("Error creating university:", error);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-      error: error instanceof Error ? error.message : "Unknown error",
+      data: result,
     });
   }
-};
+);
+
+interface GetUniversitiesQuery {
+  page?: string;
+  limit?: string;
+  search?: string;
+}
+
+export const getUniversities = catchAsync(
+  async (req: Request, res: Response) => {
+    const {
+      page = "1",
+      limit = "10",
+      search = "",
+    } = req.query as GetUniversitiesQuery;
+
+    // Parse pagination parameters
+    const pageNumber = parseInt(page, 10);
+    const limitNumber = parseInt(limit, 10);
+
+    if (isNaN(pageNumber) || pageNumber < 1) {
+      throw new AppError(httpStatus.BAD_REQUEST, "Invalid page number");
+    }
+    if (isNaN(limitNumber) || limitNumber < 1) {
+      throw new AppError(httpStatus.BAD_REQUEST, "Invalid limit value");
+    }
+
+    // Build query
+    const query: any = {};
+    if (search) {
+      query.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { short_name: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    // Calculate skip value for pagination
+    const skip = (pageNumber - 1) * limitNumber;
+
+    // Fetch universities with pagination and search
+    const universities = await University.find(query)
+      .populate("country") // Assuming country is a reference field
+      .skip(skip)
+      .limit(limitNumber)
+      .lean();
+
+    // Get total count for pagination metadata
+    const total = await University.countDocuments(query);
+
+    // Calculate pagination metadata
+    const totalPages = Math.ceil(total / limitNumber);
+
+    // Send response
+    res.status(httpStatus.OK).json({
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Universities retrieved successfully",
+      data: {
+        universities,
+        pagination: {
+          total,
+          page: pageNumber,
+          limit: limitNumber,
+          totalPages,
+        },
+      },
+    });
+  }
+);
