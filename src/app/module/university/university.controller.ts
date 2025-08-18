@@ -10,17 +10,31 @@ import httpStatus from "http-status";
 // Create University Controller
 export const createUniversity = catchAsync(
   async (req: Request, res: Response) => {
-    const payload = req.body as TUniversity;
+    const {
+      name,
+      short_name,
+      country,
+      city,
+      state_province,
+      logo_url,
+      banner_image_url,
+      website_url,
+      established_year,
+      university_type,
+      accreditation,
+      ranking_national,
+      ranking_international,
+      total_students,
+      international_students,
+      description,
+      facilities,
+      is_featured,
+      is_active,
+    } = req.body as TUniversity;
     //   const { email } = req.user;
 
     // Validate required fields
-    if (
-      !payload.name ||
-      !payload.short_name ||
-      !payload.country ||
-      !payload.city ||
-      !payload.university_type
-    ) {
+    if (!name || !short_name || !country || !city || !university_type) {
       throw new AppError(
         httpStatus.BAD_REQUEST,
         "Name, short_name, country, city, and university_type are required fields"
@@ -29,7 +43,7 @@ export const createUniversity = catchAsync(
 
     // Validate university_type
     const validUniversityTypes = ["public", "private", "international"];
-    if (!validUniversityTypes.includes(payload.university_type)) {
+    if (!validUniversityTypes.includes(university_type)) {
       throw new AppError(
         httpStatus.BAD_REQUEST,
         "University type must be one of: public, private, international"
@@ -37,27 +51,49 @@ export const createUniversity = catchAsync(
     }
 
     // Validate ObjectId for country
-    if (!Types.ObjectId.isValid(payload.country)) {
+    if (!Types.ObjectId.isValid(country)) {
       throw new AppError(httpStatus.BAD_REQUEST, "Invalid country ID format");
     }
 
+    const slug = slugify(name, { lower: true, trim: true });
     // Check if university already exists
-    const exists = await University.findOne({ name: payload.name });
+    const exists = await University.findOne({ slug: slug });
     if (exists) {
       throw new AppError(httpStatus.CONFLICT, "University already exists");
     }
 
-    // Create university
-    const result = await University.create({
-      ...payload,
+    const university = new University({
+      name,
+      short_name,
+      slug,
+      country,
+      city,
+      state_province,
+      logo_url,
+      banner_image_url,
+      website_url,
+      established_year,
+      university_type,
+      accreditation,
+      ranking_national,
+      ranking_international,
+      total_students,
+      international_students,
+      description,
+      facilities,
+      is_featured: is_featured ?? false,
+      is_active: is_active ?? true,
     });
+
+    // Save university to database
+    const savedUniversity = await university.save();
 
     // Send response
     res.status(httpStatus.OK).json({
       success: true,
       statusCode: httpStatus.OK,
       message: "University created successfully",
-      data: result,
+      data: savedUniversity,
     });
   }
 );

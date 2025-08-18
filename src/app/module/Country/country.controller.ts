@@ -84,10 +84,40 @@ const getCountries = catchAsync(async (req: Request, res: Response) => {
   const skip = (pageNumber - 1) * limitNumber;
 
   // Fetch countries with pagination and search
-  const countries = await Country.find(query)
-    .skip(skip)
-    .limit(limitNumber)
-    .lean();
+  //   const countries = await Country.find(query)
+  //     .skip(skip)
+  //     .limit(limitNumber)
+  //     .lean();
+
+  const countries = await Country.aggregate([
+    {
+      $match: query,
+    },
+    {
+      $lookup: {
+        from: "universities",
+        foreignField: "country",
+        localField: "_id",
+        as: "universities",
+      },
+    },
+    {
+      $addFields: {
+        universities_count: { $size: "$universities" },
+      },
+    },
+    {
+      $project: {
+        universities: 0,
+      },
+    },
+    {
+      $skip: skip,
+    },
+    {
+      $limit: Number(limit),
+    },
+  ]);
 
   // Get total count for pagination metadata
   const total = await Country.countDocuments(query);
