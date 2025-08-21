@@ -165,3 +165,16 @@ export const getUniversities = catchAsync(
     });
   }
 );
+
+export const getSingleUniversity = catchAsync(async (req, res) => {
+  const { slug } = req.params;
+
+  const university = await University.findOne({ slug });
+
+  return res.status(httpStatus.OK).json({
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "University created successfully",
+    data: university,
+  });
+});
