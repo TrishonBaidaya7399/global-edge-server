@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import httpStatus from "http-status";
-import { Types } from "mongoose";
+import { IfAny, Types } from "mongoose";
 import slugify from "slugify";
 import { FieldCategory } from "./fieldCategory.model";
 import { IFieldCategory } from "./fieldCategory.interface";
@@ -10,7 +10,8 @@ import AppError from "../../../errors/AppError";
 // Create FieldCategory
 export const createFieldCategory = catchAsync(
   async (req: Request, res: Response) => {
-    const { parent_id, name, description, sort_order, is_active } = req.body;
+    const { name, description, is_active } = req.body;
+    const parent = req.body.parent;
 
     // Validate required fields
     if (!name) {
@@ -18,7 +19,7 @@ export const createFieldCategory = catchAsync(
     }
 
     // Validate parent_id if provided
-    if (parent_id && !Types.ObjectId.isValid(parent_id)) {
+    if (parent && !Types.ObjectId.isValid(parent)) {
       throw new AppError(httpStatus.BAD_REQUEST, "Invalid parent_id format");
     }
 
@@ -33,11 +34,10 @@ export const createFieldCategory = catchAsync(
 
     // Create new field category
     const fieldCategory = new FieldCategory({
-      parent_id: parent_id || null,
+      parent: parent || null,
       name,
       slug,
       description,
-      sort_order: sort_order ?? 0,
       is_active: is_active ?? true,
     });
 
@@ -58,7 +58,7 @@ export const createFieldCategory = catchAsync(
 export const updateFieldCategory = catchAsync(
   async (req: Request, res: Response) => {
     const { id } = req.params;
-    const { parent_id, name, description, sort_order, is_active } = req.body;
+    const { parent, name, description, is_active } = req.body;
 
     // Validate ID
     if (!Types.ObjectId.isValid(id)) {
@@ -66,12 +66,12 @@ export const updateFieldCategory = catchAsync(
     }
 
     // Validate parent_id if provided
-    if (parent_id && !Types.ObjectId.isValid(parent_id)) {
+    if (parent && !Types.ObjectId.isValid(parent)) {
       throw new AppError(httpStatus.BAD_REQUEST, "Invalid parent_id format");
     }
 
     // Prevent self-referencing
-    if (parent_id && parent_id === id) {
+    if (parent && parent === id) {
       throw new AppError(
         httpStatus.BAD_REQUEST,
         "Field category cannot be its own parent"
@@ -100,14 +100,11 @@ export const updateFieldCategory = catchAsync(
 
     // Update fields
     const updatedFields: Partial<IFieldCategory> = {
-      parent_id:
-        parent_id !== undefined ? parent_id || null : fieldCategory.parent_id,
+      parent: parent !== undefined ? parent || null : fieldCategory.parent,
       name: name || fieldCategory.name,
       slug,
       description:
         description !== undefined ? description : fieldCategory.description,
-      sort_order:
-        sort_order !== undefined ? sort_order : fieldCategory.sort_order,
       is_active: is_active !== undefined ? is_active : fieldCategory.is_active,
     };
 
@@ -156,27 +153,38 @@ export const getFieldCategory = catchAsync(
   }
 );
 
+interface IFieldWithChild extends IFieldCategory {
+  subCategories?: IFieldCategory[];
+}
+
 // Get All FieldCategories
 export const getAllFieldCategories = catchAsync(
   async (req: Request, res: Response) => {
-    // Get query parameters for filtering and sorting
-    const { is_active, parent_id } = req.query;
+    const categories = await FieldCategory.find();
 
-    // Build query
-    const query: any = {};
-    if (is_active !== undefined) {
-      query.is_active = is_active === "true";
-    }
-    if (parent_id === "null") {
-      query.parent_id = null;
-    } else if (parent_id && Types.ObjectId.isValid(parent_id as string)) {
-      query.parent_id = parent_id;
-    }
+    const buildCategory = (categories: IFieldCategory[]) => {
+      const cats: IFieldWithChild[] = [];
 
-    // Fetch categories with populated parent
-    const fieldCategories = await FieldCategory.find(query)
-      .populate("parent_id")
-      .sort({ sort_order: 1, createdAt: -1 });
+      for (const cat of categories) {
+        if (cat.parent === null) {
+          cats.push({
+            name: cat.name,
+            description: cat.description,
+            is_active: cat.is_active,
+            _id: cat._id,
+            slug: cat.slug,
+            parent: cat.parent,
+            subCategories: categories.filter(
+              (c) => c.parent?.toString() === cat._id.toString()
+            ),
+          });
+        }
+      }
+
+      return cats;
+    };
+
+    const fieldCategories = buildCategory(categories);
 
     // Send response
     res.status(httpStatus.OK).json({
@@ -187,3 +195,26 @@ export const getAllFieldCategories = catchAsync(
     });
   }
 );
+
+export const deleteFieldCategory = catchAsync(async (req, res) => {
+  const id = req.params.id;
+
+  // const count = await Program.countDocuments({ _id: id });
+  const count = 0;
+
+  if (count > 0) {
+    throw new AppError(
+      httpStatus.CONFLICT,
+      "This category is has related program. failed to delete"
+    );
+  }
+
+  const result = await FieldCategory.findByIdAndDelete(id);
+
+  res.status(httpStatus.OK).json({
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Field category deleted successfully",
+    data: result,
+  });
+});

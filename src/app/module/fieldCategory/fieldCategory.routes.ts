@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createFieldCategory,
+  deleteFieldCategory,
   getAllFieldCategories,
   getFieldCategory,
   updateFieldCategory,
@@ -20,4 +21,8 @@ router.get("/:id", getFieldCategory);
 // Get all field categories with optional filters
 router.get("/", getAllFieldCategories);
 
-export default router;
+router.delete("/:id", deleteFieldCategory);
+
+const CategoryRoutes = router;
+
+export default CategoryRoutes;

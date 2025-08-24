@@ -3,7 +3,7 @@ import { IFieldCategory } from "./fieldCategory.interface";
 
 const fieldCategorySchema = new Schema<IFieldCategory>(
   {
-    parent_id: {
+    parent: {
       type: Schema.Types.ObjectId,
       ref: "FieldCategory",
       default: null,
@@ -26,11 +26,6 @@ const fieldCategorySchema = new Schema<IFieldCategory>(
     description: {
       type: String,
       required: false,
-    },
-    sort_order: {
-      type: Number,
-      required: false,
-      default: 0,
     },
     is_active: {
       type: Boolean,
