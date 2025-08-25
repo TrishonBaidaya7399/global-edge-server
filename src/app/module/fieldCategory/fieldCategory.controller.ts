@@ -160,7 +160,12 @@ interface IFieldWithChild extends IFieldCategory {
 // Get All FieldCategories
 export const getAllFieldCategories = catchAsync(
   async (req: Request, res: Response) => {
-    const categories = await FieldCategory.find();
+    const {
+      select,
+      tree = "true",
+    }: { select?: string; tree?: "true" | "false" } = req.query;
+
+    const categories = await FieldCategory.find().select(select || "-__v");
 
     const buildCategory = (categories: IFieldCategory[]) => {
       const cats: IFieldWithChild[] = [];
@@ -184,7 +189,8 @@ export const getAllFieldCategories = catchAsync(
       return cats;
     };
 
-    const fieldCategories = buildCategory(categories);
+    const fieldCategories =
+      tree !== "false" ? buildCategory(categories) : categories;
 
     // Send response
     res.status(httpStatus.OK).json({

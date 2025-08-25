@@ -102,6 +102,7 @@ interface GetUniversitiesQuery {
   page?: string;
   limit?: string;
   search?: string;
+  select?: string;
 }
 
 export const getUniversities = catchAsync(
@@ -110,6 +111,7 @@ export const getUniversities = catchAsync(
       page = "1",
       limit = "10",
       search = "",
+      select,
     } = req.query as GetUniversitiesQuery;
 
     // Parse pagination parameters
@@ -135,9 +137,16 @@ export const getUniversities = catchAsync(
     // Calculate skip value for pagination
     const skip = (pageNumber - 1) * limitNumber;
 
+    let thisSelect = "-__v";
+
+    if (select) {
+      thisSelect === select;
+    }
+
     // Fetch universities with pagination and search
     const universities = await University.find(query)
       .populate("country") // Assuming country is a reference field
+      .select(thisSelect)
       .skip(skip)
       .limit(limitNumber)
       .lean();
