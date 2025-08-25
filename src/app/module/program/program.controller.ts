@@ -4,6 +4,10 @@ import { Types } from "mongoose";
 import catchAsync from "../../utils/catchAsync";
 import AppError from "../../../errors/AppError";
 import { Program } from "./program.mode";
+import { IProgram } from "./program.interface";
+import slugify from "slugify";
+import { FieldCategory } from "../fieldCategory/fieldCategory.model";
+import University from "../university/university.model";
 
 export const createProgram = catchAsync(async (req: Request, res: Response) => {
   const {
@@ -36,6 +40,14 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
   if (!name) {
     throw new AppError(httpStatus.BAD_REQUEST, "Name is required");
   }
+
+  const slug = slugify(name, { trim: true });
+
+  const exist = await Program.findOne({ slug });
+
+  if (exist) {
+    throw new AppError(httpStatus.CONFLICT, "Program already exist");
+  }
   if (!university) {
     throw new AppError(httpStatus.BAD_REQUEST, "University is required");
   }
@@ -62,6 +74,7 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
 
   // Check if program already exists (e.g., same name and university)
   const exists = await Program.findOne({ name, university });
+
   if (exists) {
     throw new AppError(httpStatus.CONFLICT, "Program already exists");
   }
@@ -69,6 +82,7 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
   // Create new program
   const program = new Program({
     name,
+    slug,
     concentration: concentration || "",
     university,
     degree_type,
@@ -298,6 +312,210 @@ export const getAllPrograms = catchAsync(
       meta: {
         page: Number(page),
         limit: Number(limit),
+        total,
+      },
+    });
+  }
+);
+
+export const getSearchPrograms = catchAsync(
+  async (req: Request, res: Response) => {
+    const {
+      fieldOfStudy,
+      location,
+      tuitionFeeMin,
+      tuitionFeeMax,
+      durationMax,
+      durationMin,
+      studyMode,
+      attendance,
+      degreeType,
+      page = "1",
+      limit = "10",
+      sortBy = "duration",
+    }: {
+      fieldOfStudy?: string;
+      location?: string;
+      tuitionFeeMin?: string;
+      tuitionFeeMax?: string;
+      durationMax?: string;
+      durationMin?: string;
+      studyMode?: IProgram["study_mode"];
+      attendance?: IProgram["attendance_type"];
+      degreeType?: IProgram["degree_type"];
+      page?: string;
+      limit?: string;
+      sortBy?: "newest" | "duration" | "fee-low" | "fee-high";
+    } = req.query;
+
+    // Initialize aggregation pipeline
+    const pipeline: any[] = [];
+
+    console.log({ fieldOfStudy });
+
+    // Step 3: Build the match stage for other filters
+    const matchStage: any = { is_active: true }; // Only active programs
+
+    // Step 1: Match FieldCategory by slug if fieldOfStudy is provided
+    if (fieldOfStudy) {
+      const category = await FieldCategory.findOne({ slug: fieldOfStudy });
+      if (category) {
+        matchStage.category = { $eq: category._id };
+      } else {
+        matchStage.category = { $eq: "no-cat" };
+      }
+    }
+
+    // Step 2: Match University by city if location is provided
+    if (location) {
+      const university = await University.findOne({ city: location });
+      console.log({ university });
+      if (university) {
+        matchStage.university = { $eq: university._id };
+      } else {
+        matchStage.university = { $eq: "no-location" };
+      }
+    }
+
+    if (tuitionFeeMin) {
+      matchStage.tuition_fee_international = {
+        ...matchStage.tuition_fee_international,
+        $gte: Number(tuitionFeeMin),
+      };
+    }
+
+    if (tuitionFeeMax) {
+      matchStage.tuition_fee_international = {
+        ...matchStage.tuition_fee_international,
+        $lte: Number(tuitionFeeMax),
+      };
+    }
+
+    if (durationMin) {
+      matchStage.duration_months = {
+        ...matchStage.duration_months,
+        $gte: Number(durationMin),
+      };
+    }
+    if (durationMax) {
+      matchStage.duration_months = {
+        ...matchStage.duration_months,
+        $lte: Number(durationMax),
+      };
+    }
+
+    if (studyMode) {
+      matchStage.study_mode = { $eq: studyMode };
+    }
+
+    if (attendance) {
+      matchStage.attendance_type = { $eq: attendance };
+    }
+
+    if (degreeType) {
+      matchStage.degree_type = { $eq: degreeType };
+    }
+
+    pipeline.push({ $match: matchStage });
+
+    // Step 4: Populate university and category
+    pipeline.push(
+      {
+        $lookup: {
+          from: "universities",
+          localField: "university",
+          foreignField: "_id",
+          as: "university",
+        },
+      },
+      { $unwind: "$university" },
+      {
+        $lookup: {
+          from: "fieldcategories",
+          localField: "category",
+          foreignField: "_id",
+          as: "category",
+        },
+      },
+      { $unwind: "$category" }
+    );
+
+    // Step 5: Project fields
+    pipeline.push({
+      $project: {
+        name: 1,
+        concentration: 1,
+        "university._id": 1,
+        "university.name": 1,
+        "university.city": 1,
+        degree_type: 1,
+        "category._id": 1,
+        "category.name": 1,
+        "category.slug": 1,
+        description: 1,
+        overview: 1,
+        duration_months: 1,
+        duration_display: 1,
+        study_mode: 1,
+        attendance_type: 1,
+        language_of_instruction: 1,
+        total_credits: 1,
+        application_fee: 1,
+        tuition_fee_local: 1,
+        tuition_fee_international: 1,
+        tuition_fee_currency: 1,
+        tuition_fee_period: 1,
+        intake_months: 1,
+        is_featured: 1,
+        is_active: 1,
+        admission_requirements: 1,
+        language_requirements: 1,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    });
+
+    // Step 6: Sorting
+    const sortOptions: any = {};
+    if (sortBy === "fee-low") {
+      sortOptions.tuition_fee_international = 1;
+    } else if (sortBy === "fee-high") {
+      sortOptions.tuition_fee_international = -1;
+    } else if (sortBy === "newest") {
+      sortOptions.createdAt = -1;
+    } else if (sortBy === "duration") {
+      sortOptions.duration_months = 1;
+    } else {
+      sortOptions.createdAt = -1; // Default sort by creation date (newest first)
+    }
+    pipeline.push({ $sort: sortOptions });
+
+    // Step 7: Pagination
+    const pageNum = parseInt(page, 10);
+    const limitNum = parseInt(limit, 10);
+    const skip = (pageNum - 1) * limitNum;
+    pipeline.push({ $skip: skip }, { $limit: limitNum });
+
+    // Execute aggregation
+    const programs = await Program.aggregate(pipeline);
+
+    // Get total count for pagination
+    const totalPipeline = [...pipeline];
+    totalPipeline.pop(); // Remove $limit
+    totalPipeline.pop(); // Remove $skip
+    totalPipeline.push({ $count: "total" });
+    const totalResult = await Program.aggregate(totalPipeline);
+    const total = totalResult.length > 0 ? totalResult[0].total : 0;
+
+    // Send response
+    res.status(httpStatus.OK).json({
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Programs fetched successfully",
+      data: programs,
+      meta: {
+        page: pageNum,
+        limit: limitNum,
         total,
       },
     });

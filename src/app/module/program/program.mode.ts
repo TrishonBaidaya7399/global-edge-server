@@ -55,6 +55,10 @@ const ProgramSchema = new Schema<IProgram>(
     intake_months: [{ type: Number, min: 1, max: 12 }],
     is_featured: { type: Boolean, default: false },
     is_active: { type: Boolean, default: true },
+    slug: {
+      type: String,
+      required: true,
+    },
     admission_requirements: [
       {
         type: { type: String, default: "academic" },

@@ -8,6 +8,7 @@ import {
   deleteProgram,
   getAllPrograms,
   getProgramBySlug,
+  getSearchPrograms,
 } from "../program/program.controller"; // Adjust path as needed
 
 const router = express.Router();
@@ -19,10 +20,12 @@ router.post("/", createProgram);
 router.put("/:id", updateProgram);
 
 // Get a single program by ID
-router.get("/:id", getProgramById);
+router.get("/get-program-by-slug/:id", getProgramById);
 
 // Get a single program by slug
-router.get("/:slug", getProgramBySlug);
+router.get("/get-program-by-slug/:slug", getProgramBySlug);
+
+router.get("/search", getSearchPrograms);
 
 // Delete a program by ID
 router.delete("/:id", deleteProgram);

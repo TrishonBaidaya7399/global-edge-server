@@ -21,6 +21,7 @@ interface ILanguageRequirement {
 // Interface for Program document
 export interface IProgram {
   name: string;
+  slug: string;
   concentration: string;
   university: Types.ObjectId; // Reference to University model
   degree_type: "phd" | "master" | "bachelor" | "diploma" | "certificate"; // Could be ObjectId if referencing a DegreeType model, but kept as string based on form
@@ -29,15 +30,15 @@ export interface IProgram {
   overview: string; // Rich text/HTML
   duration_months: number;
   duration_display: string;
-  study_mode: string; // e.g., 'full-time', 'part-time'
-  attendance_type: string; // e.g., 'on-campus', 'online'
+  study_mode: "full-time" | "part-time" | "online" | "hybrid"; // e.g., 'full-time', 'part-time'
+  attendance_type: "on-campus" | "online" | "hybrid"; // e.g., 'on-campus', 'online'
   language_of_instruction: string;
   total_credits: number;
   application_fee: number;
   tuition_fee_local: number;
   tuition_fee_international: number;
   tuition_fee_currency: string; // e.g., 'USD'
-  tuition_fee_period: string; // e.g., 'per_year'
+  tuition_fee_period: "total" | "per_year" | "per_semester" | "per_month"; // e.g., 'per_year'
   intake_months: number[]; // Array of month numbers (1-12)
   is_featured: boolean;
   is_active: boolean;
