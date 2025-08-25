@@ -187,3 +187,16 @@ export const getSingleUniversity = catchAsync(async (req, res) => {
     data: university,
   });
 });
+
+export const getCities = catchAsync(async (req, res) => {
+  const cities = await University.distinct("city");
+
+  console.log(cities);
+
+  return res.status(httpStatus.OK).json({
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Cities retrived successfully",
+    data: cities,
+  });
+});
