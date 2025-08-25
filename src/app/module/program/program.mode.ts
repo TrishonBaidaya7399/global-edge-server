@@ -45,7 +45,6 @@ const ProgramSchema = new Schema<IProgram>(
     tuition_fee_currency: {
       type: String,
       default: "USD",
-      enum: ["USD", "EUR", "GBP", "MYR"],
     },
     tuition_fee_period: {
       type: String,
