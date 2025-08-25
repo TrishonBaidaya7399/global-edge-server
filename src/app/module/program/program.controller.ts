@@ -514,7 +514,7 @@ export const getSearchPrograms = catchAsync(
       statusCode: httpStatus.OK,
       message: "Programs fetched successfully",
       data: programs,
-      meta: {
+      pagination: {
         page: pageNum,
         limit: limitNum,
         total,
