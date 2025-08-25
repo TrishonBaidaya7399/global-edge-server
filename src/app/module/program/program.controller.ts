@@ -448,6 +448,7 @@ export const getSearchPrograms = catchAsync(
         "university._id": 1,
         "university.name": 1,
         "university.city": 1,
+        "university.slug": 1,
         degree_type: 1,
         "category._id": 1,
         "category.name": 1,
