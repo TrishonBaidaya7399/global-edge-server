@@ -20,7 +20,7 @@ router.post("/", createProgram);
 router.put("/:id", updateProgram);
 
 // Get a single program by ID
-router.get("/get-program-by-slug/:id", getProgramById);
+router.get("/get-program-by-id/:id", getProgramById);
 
 // Get a single program by slug
 router.get("/get-program-by-slug/:slug", getProgramBySlug);

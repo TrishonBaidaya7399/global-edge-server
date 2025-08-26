@@ -8,6 +8,7 @@ import { IProgram } from "./program.interface";
 import slugify from "slugify";
 import { FieldCategory } from "../fieldCategory/fieldCategory.model";
 import University from "../university/university.model";
+import { ObjectId } from "mongodb";
 
 export const createProgram = catchAsync(async (req: Request, res: Response) => {
   const {
@@ -288,11 +289,35 @@ export const getAllPrograms = catchAsync(
     const {
       page = 1,
       limit = 10,
+      degree_type,
+      category,
+      university,
       search = "",
-    } = req.query as { page?: string; limit?: string; search?: string };
+    } = req.query as {
+      page?: string;
+      limit?: string;
+      search?: string;
+      degree_type?: string;
+      category?: string;
+      university?: string;
+    };
 
     const skip = (Number(page) - 1) * Number(limit);
-    const query = search ? { name: { $regex: search, $options: "i" } } : {};
+    const query: any = {};
+
+    if (search) {
+      query.name = { $regex: search, $options: "i" };
+    }
+
+    if (degree_type && degree_type !== "all") {
+      query.degree_type = degree_type;
+    }
+    if (category && category !== "all") {
+      query.category = new ObjectId(category);
+    }
+    if (university && university !== "all") {
+      query.university = new ObjectId(university);
+    }
 
     const programs = await Program.find(query)
       .populate("university", "name")
@@ -309,7 +334,7 @@ export const getAllPrograms = catchAsync(
       statusCode: httpStatus.OK,
       message: "Programs fetched successfully",
       data: programs,
-      meta: {
+      pagination: {
         page: Number(page),
         limit: Number(limit),
         total,
