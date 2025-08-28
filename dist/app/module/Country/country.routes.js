@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.CountryRoutes = void 0;
+const express_1 = require("express");
+const country_controller_1 = require("./country.controller");
+const router = (0, express_1.Router)();
+router.get("/", country_controller_1.countryController.getCountries);
+router.post("/create", country_controller_1.countryController.createCountry);
+router.patch("/update/:id", country_controller_1.countryController.updateCountry);
+router.delete("/:id", country_controller_1.countryController.updateCountry);
+exports.CountryRoutes = router;

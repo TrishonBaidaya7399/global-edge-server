@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.UniversityRoutes = void 0;
+const express_1 = require("express");
+const university_controller_1 = require("./university.controller");
+const router = (0, express_1.Router)();
+router.post("/create", university_controller_1.createUniversity);
+router.get("/", university_controller_1.getUniversities);
+router.get("/get-cities", university_controller_1.getCities);
+router.get("/:slug", university_controller_1.getSingleUniversity);
+router.get("/get-by-id/:id", university_controller_1.getSingleUniversityById);
+exports.UniversityRoutes = router;

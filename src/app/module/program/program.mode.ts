@@ -13,6 +13,7 @@ const ProgramSchema = new Schema<IProgram>(
       ref: "University",
       required: true,
     },
+    tution_info: { type: String, default: "" },
     degree_type: {
       type: String,
       required: true,
@@ -40,6 +41,7 @@ const ProgramSchema = new Schema<IProgram>(
     language_of_instruction: { type: String, default: "English" },
     total_credits: { type: Number, default: 0, min: 0 },
     application_fee: { type: Number, default: 0, min: 0 },
+    average_living_cost: { type: Number, default: 0, min: 0 },
     tuition_fee_local: { type: Number, default: 0, min: 0 },
     tuition_fee_international: { type: Number, default: 0, min: 0 },
     tuition_fee_currency: {
@@ -57,6 +59,7 @@ const ProgramSchema = new Schema<IProgram>(
     slug: {
       type: String,
       required: true,
+      unique: true,
     },
     admission_requirements: [
       {

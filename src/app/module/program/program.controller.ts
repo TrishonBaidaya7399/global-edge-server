@@ -19,6 +19,7 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
     category,
     description,
     overview,
+    average_living_cost,
     duration_months,
     duration_display,
     study_mode,
@@ -33,6 +34,7 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
     intake_months,
     is_featured,
     is_active,
+    tution_info,
     admission_requirements,
     language_requirements,
   } = req.body;
@@ -91,6 +93,7 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
     description: description || "",
     overview: overview || "",
     duration_months: Number(duration_months),
+    average_living_cost,
     duration_display: duration_display || "",
     study_mode: study_mode || "full-time",
     attendance_type: attendance_type || "on-campus",
@@ -103,6 +106,7 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
     tuition_fee_period: tuition_fee_period || "per_year",
     intake_months: intake_months || [],
     is_featured: is_featured ?? false,
+    tution_info,
     is_active: is_active ?? true,
     admission_requirements: admission_requirements || [],
     language_requirements: language_requirements || [],
@@ -138,6 +142,7 @@ export const updateProgram = catchAsync(async (req: Request, res: Response) => {
     university,
     degree_type,
     category,
+    tution_info,
     description,
     overview,
     duration_months,
@@ -154,6 +159,7 @@ export const updateProgram = catchAsync(async (req: Request, res: Response) => {
     intake_months,
     is_featured,
     is_active,
+    average_living_cost,
     admission_requirements,
     language_requirements,
   } = req.body;
@@ -178,6 +184,9 @@ export const updateProgram = catchAsync(async (req: Request, res: Response) => {
     program.category = category;
   }
   if (description !== undefined) program.description = description;
+  if (average_living_cost !== undefined)
+    program.average_living_cost = average_living_cost;
+  if (tution_info !== undefined) program.tution_info = tution_info;
   if (overview !== undefined) program.overview = overview;
   if (duration_months) program.duration_months = Number(duration_months);
   if (duration_display !== undefined)

@@ -23,6 +23,8 @@ export interface IProgram {
   name: string;
   slug: string;
   concentration: string;
+  tution_info: string;
+  average_living_cost: number;
   university: Types.ObjectId; // Reference to University model
   degree_type: "phd" | "master" | "bachelor" | "diploma" | "certificate"; // Could be ObjectId if referencing a DegreeType model, but kept as string based on form
   category: Types.ObjectId; // Reference to FieldSubcategory model
