@@ -1,13 +1,13 @@
 {
   "name": "go-study-backend",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/app.ts",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only ./src/server.ts",
     "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1",
     "seed": "ts-node src/scripts/seed.ts",
-    "start": "node dist/server.js"
+    "start": "node src/app.ts"
   },
   "author": "",
   "license": "ISC",
