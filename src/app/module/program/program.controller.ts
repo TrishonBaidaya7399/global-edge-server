@@ -496,6 +496,7 @@ export const getSearchPrograms = catchAsync(
     pipeline.push({
       $project: {
         name: 1,
+        slug: 1,
         concentration: 1,
         "university._id": 1,
         "university.name": 1,
