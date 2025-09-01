@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Model, Types } from "mongoose";
 
 // Interface for Admission Requirement subdocument
 interface IAdmissionRequirement {
@@ -6,6 +6,12 @@ interface IAdmissionRequirement {
   name: string;
   description: string;
   mandatory: boolean;
+}
+
+interface IGPARequirment {
+  type: "cgpa" | "gpa";
+  score: number;
+  minScore: number;
 }
 
 // Interface for Language Requirement subdocument
@@ -37,6 +43,7 @@ export interface IProgram {
   language_of_instruction: string;
   total_credits: number;
   application_fee: number;
+  process_time: number;
   tuition_fee_local: number;
   tuition_fee_international: number;
   tuition_fee_currency: string; // e.g., 'USD'
@@ -44,6 +51,12 @@ export interface IProgram {
   intake_months: number[]; // Array of month numbers (1-12)
   is_featured: boolean;
   is_active: boolean;
+  work_permit: string;
   admission_requirements: IAdmissionRequirement[]; // Array of subdocuments
   language_requirements: ILanguageRequirement[]; // Array of subdocuments
+  gpa_requirement: IGPARequirment;
+}
+
+export interface ProgramModel extends Model<IProgram> {
+  ensureAllLanguageRequirements: () => Promise<any>;
 }

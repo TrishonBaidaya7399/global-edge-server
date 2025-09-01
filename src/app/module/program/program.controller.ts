@@ -13,6 +13,9 @@ import { ObjectId } from "mongodb";
 export const createProgram = catchAsync(async (req: Request, res: Response) => {
   const {
     name,
+    process_time,
+    work_permit,
+    gpa_requirement,
     concentration,
     university,
     degree_type,
@@ -63,6 +66,12 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
   if (!duration_months) {
     throw new AppError(httpStatus.BAD_REQUEST, "Duration months is required");
   }
+  if (!gpa_requirement) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "GPA requirments information is required"
+    );
+  }
 
   // Validate ObjectIds
   if (!Types.ObjectId.isValid(university)) {
@@ -89,6 +98,9 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
     concentration: concentration || "",
     university,
     degree_type,
+    work_permit,
+    gpa_requirement,
+    process_time,
     category,
     description: description || "",
     overview: overview || "",
@@ -141,6 +153,9 @@ export const updateProgram = catchAsync(async (req: Request, res: Response) => {
     concentration,
     university,
     degree_type,
+    work_permit,
+    gpa_requirement,
+    process_time,
     category,
     tution_info,
     description,
@@ -184,6 +199,9 @@ export const updateProgram = catchAsync(async (req: Request, res: Response) => {
     program.category = category;
   }
   if (description !== undefined) program.description = description;
+  if (process_time !== undefined) program.process_time = process_time;
+  if (gpa_requirement !== undefined) program.gpa_requirement = gpa_requirement;
+  if (work_permit !== undefined) program.work_permit = work_permit;
   if (average_living_cost !== undefined)
     program.average_living_cost = average_living_cost;
   if (tution_info !== undefined) program.tution_info = tution_info;

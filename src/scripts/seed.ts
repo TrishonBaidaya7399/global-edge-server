@@ -412,6 +412,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+        process_time: 60,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -454,6 +457,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.5 },
+        process_time: 90,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -502,6 +508,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.6, minScore: 3.3 },
+        process_time: 45,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -545,6 +554,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.9, minScore: 3.7 },
+        process_time: 90,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -588,6 +600,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.0, minScore: 2.8 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -636,6 +651,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.6, minScore: 3.3 },
+        process_time: 45,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -680,6 +698,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+        process_time: 60,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -721,6 +742,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [6],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
+        process_time: 90,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -770,6 +794,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.6 },
+        process_time: 90,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -812,6 +839,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.2, minScore: 3.0 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -860,6 +890,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+        process_time: 60,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -903,6 +936,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.6, minScore: 3.3 },
+        process_time: 45,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -946,6 +982,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.6 },
+        process_time: 90,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -989,6 +1028,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.0, minScore: 2.8 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -1031,6 +1073,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+        process_time: 60,
+        work_permit: "Optional Practical Training (OPT) available",
         admission_requirements: [
           {
             type: "academic",
@@ -1080,6 +1125,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.5 },
+        process_time: 90,
+        work_permit: "Post-study work visa available",
         admission_requirements: [
           {
             type: "academic",
@@ -1123,6 +1171,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+        process_time: 60,
+        work_permit: "Post-study work visa available",
         admission_requirements: [
           {
             type: "academic",
@@ -1166,6 +1217,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.6 },
+        process_time: 90,
+        work_permit: "Post-study work visa available",
         admission_requirements: [
           {
             type: "academic",
@@ -1209,6 +1263,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.2, minScore: 3.0 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -1251,6 +1308,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.6, minScore: 3.3 },
+        process_time: 45,
+        work_permit: "Post-study work visa available",
         admission_requirements: [
           {
             type: "academic",
@@ -1299,6 +1359,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+        process_time: 60,
+        work_permit: "Post-study work visa available",
         admission_requirements: [
           {
             type: "academic",
@@ -1342,6 +1405,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.6, minScore: 3.3 },
+        process_time: 45,
+        work_permit: "Post-study work visa available",
         admission_requirements: [
           {
             type: "academic",
@@ -1385,6 +1451,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: "3.7", minScore: "3.5" },
+        process_time: 90,
+        work_permit: "Post-study work visa available",
         admission_requirements: [
           {
             type: "academic",
@@ -1433,6 +1502,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [10],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.6 },
+        process_time: 90,
+        work_permit: "Post-study work visa available",
         admission_requirements: [
           {
             type: "academic",
@@ -1476,6 +1548,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 10],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.0, minScore: 2.8 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -1525,6 +1600,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
+        process_time: 90,
+        work_permit: "Post-Graduate Work Permit (PGWP) available",
         admission_requirements: [
           {
             type: "academic",
@@ -1574,6 +1652,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
+        process_time: 45,
+        work_permit: "Post-Graduate Work Permit (PGWP) available",
         admission_requirements: [
           {
             type: "academic",
@@ -1617,6 +1698,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
+        process_time: 60,
+        work_permit: "Post-Graduate Work Permit (PGWP) available",
         admission_requirements: [
           {
             type: "academic",
@@ -1660,6 +1744,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+        process_time: 90,
+        work_permit: "Post-Graduate Work Permit (PGWP) available",
         admission_requirements: [
           {
             type: "academic",
@@ -1703,6 +1790,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 9],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.2, minScore: 3.0 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -1752,6 +1842,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [2, 7],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.5 },
+        process_time: 90,
+        work_permit: "Post-Study Work Visa (Temporary Graduate Visa)",
         admission_requirements: [
           {
             type: "academic",
@@ -1794,6 +1887,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [2, 7],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
+        process_time: 60,
+        work_permit: "Post-Study Work Visa (Temporary Graduate Visa)",
         admission_requirements: [
           {
             type: "academic",
@@ -1837,6 +1933,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [2, 7],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
+        process_time: 45,
+        work_permit: "Post-Study Work Visa (Temporary Graduate Visa)",
         admission_requirements: [
           {
             type: "academic",
@@ -1880,6 +1979,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [2, 7],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.0, minScore: 2.8 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -1922,6 +2024,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [2, 7],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+        process_time: 90,
+        work_permit: "Post-Study Work Visa (Temporary Graduate Visa)",
         admission_requirements: [
           {
             type: "academic",
@@ -1971,6 +2076,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.0 },
+        process_time: 30,
+        work_permit: "Limited work permit options",
         admission_requirements: [
           {
             type: "academic",
@@ -2013,6 +2121,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.2, minScore: 3.0 },
+        process_time: 45,
+        work_permit: "Limited work permit options",
         admission_requirements: [
           {
             type: "academic",
@@ -2062,6 +2173,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.0 },
+        process_time: 30,
+        work_permit: "Limited work permit options",
         admission_requirements: [
           {
             type: "academic",
@@ -2104,6 +2218,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.2 },
+        process_time: 60,
+        work_permit: "Limited work permit options",
         admission_requirements: [
           {
             type: "academic",
@@ -2145,6 +2262,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.0, minScore: 2.8 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -2194,6 +2314,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.2 },
+        process_time: 45,
+        work_permit: "Limited work permit options",
         admission_requirements: [
           {
             type: "academic",
@@ -2236,6 +2359,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: true,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.0 },
+        process_time: 30,
+        work_permit: "Limited work permit options",
         admission_requirements: [
           {
             type: "academic",
@@ -2278,6 +2404,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.2 },
+        process_time: 60,
+        work_permit: "Limited work permit options",
         admission_requirements: [
           {
             type: "academic",
@@ -2319,6 +2448,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.0, minScore: 2.8 },
+        process_time: 30,
+        work_permit: "Not applicable",
         admission_requirements: [
           {
             type: "academic",
@@ -2361,6 +2493,9 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         intake_months: [1, 7],
         is_featured: false,
         is_active: true,
+        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.2 },
+        process_time: 45,
+        work_permit: "Limited work permit options",
         admission_requirements: [
           {
             type: "academic",
