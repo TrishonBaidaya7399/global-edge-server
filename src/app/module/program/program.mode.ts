@@ -119,7 +119,7 @@ const ProgramSchema = new Schema<IProgram>(
       },
     ],
     process_time: {
-      Type: Number,
+      type: Number,
     },
     work_permit: {
       type: String,
