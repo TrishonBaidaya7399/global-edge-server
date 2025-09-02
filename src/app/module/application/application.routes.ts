@@ -11,9 +11,9 @@ const router = express.Router();
 router.post("/submit", submitApplication);
 
 // Admin routes (protected by auth middleware)
-router.get("/admin", getAllApplications);
-router.delete("/admin/:id", deleteApplication);
-router.put("/admin/:id", updateApplication);
+router.get("/", getAllApplications);
+router.delete("/:id", deleteApplication);
+router.put("/:id", updateApplication);
 
 const applicationRoutes = router;
 

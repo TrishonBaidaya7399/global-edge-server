@@ -40,7 +40,14 @@ export const submitApplication = catchAsync(
 
 export const getAllApplications = catchAsync(
   async (req: Request, res: Response) => {
-    const { page = 1, limit = 10, startDate, endDate } = req.query;
+    const {
+      page = 1,
+      limit = 10,
+      startDate,
+      endDate,
+      program,
+      status,
+    } = req.query;
     const query: any = { is_active: true };
 
     // Date filter
@@ -49,6 +56,14 @@ export const getAllApplications = catchAsync(
         $gte: new Date(startDate as string),
         $lte: new Date(endDate as string),
       };
+    }
+
+    if (program && program !== "all") {
+      query.program = { $eq: program };
+    }
+
+    if (status && status !== "all") {
+      query.status = { $eq: status };
     }
 
     const result = await Application.find(query)
@@ -64,7 +79,7 @@ export const getAllApplications = catchAsync(
       statusCode: httpStatus.OK,
       message: "Applications retrieved successfully",
       data: result,
-      meta: {
+      pagination: {
         page: Number(page),
         limit: Number(limit),
         total,
