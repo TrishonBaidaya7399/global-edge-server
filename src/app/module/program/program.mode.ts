@@ -140,6 +140,12 @@ const ProgramSchema = new Schema<IProgram>(
         required: true,
       },
     },
+    faqs: [
+      {
+        question: { type: String, required: true },
+        answer: { type: String, required: true },
+      },
+    ],
   },
   { timestamps: true } // Automatically add createdAt and updatedAt
 );

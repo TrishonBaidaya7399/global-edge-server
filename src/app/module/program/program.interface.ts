@@ -55,6 +55,10 @@ export interface IProgram {
   admission_requirements: IAdmissionRequirement[]; // Array of subdocuments
   language_requirements: ILanguageRequirement[]; // Array of subdocuments
   gpa_requirement: IGPARequirment;
+  faqs: {
+    question: string;
+    answer: string;
+  }[];
 }
 
 export interface ProgramModel extends Model<IProgram> {

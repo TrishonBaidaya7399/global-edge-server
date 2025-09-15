@@ -9,6 +9,7 @@ import {
   getAllPrograms,
   getProgramBySlug,
   getSearchPrograms,
+  getAllProgramSlugs,
 } from "../program/program.controller"; // Adjust path as needed
 
 const router = express.Router();
@@ -24,6 +25,8 @@ router.get("/get-program-by-id/:id", getProgramById);
 
 // Get a single program by slug
 router.get("/get-program-by-slug/:slug", getProgramBySlug);
+
+router.get("/all-slugs", getAllProgramSlugs);
 
 router.get("/search", getSearchPrograms);
 

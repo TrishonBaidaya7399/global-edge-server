@@ -40,6 +40,7 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
     tution_info,
     admission_requirements,
     language_requirements,
+    faqs,
   } = req.body;
 
   // Validate required fields
@@ -122,6 +123,7 @@ export const createProgram = catchAsync(async (req: Request, res: Response) => {
     is_active: is_active ?? true,
     admission_requirements: admission_requirements || [],
     language_requirements: language_requirements || [],
+    faqs: faqs || [],
   });
 
   // Save to database
@@ -177,6 +179,7 @@ export const updateProgram = catchAsync(async (req: Request, res: Response) => {
     average_living_cost,
     admission_requirements,
     language_requirements,
+    faqs,
   } = req.body;
 
   // Update fields if provided
@@ -230,6 +233,7 @@ export const updateProgram = catchAsync(async (req: Request, res: Response) => {
     program.admission_requirements = admission_requirements;
   if (language_requirements)
     program.language_requirements = language_requirements;
+  if (faqs) program.faqs = faqs;
 
   // Save updated program
   const updatedProgram = await program.save();
@@ -273,7 +277,12 @@ export const getProgramBySlug = catchAsync(async (req, res) => {
   const { slug } = req.params;
 
   const program = await Program.findOne({ slug })
-    .populate("university") // Assuming University model has 'name'
+    .populate({
+      path: "university",
+      populate: {
+        path: "country", // field inside University schema
+      },
+    })
     .populate("category"); // Assuming FieldCategory model has 'name'
 
   if (!program) {
@@ -578,3 +587,14 @@ export const getSearchPrograms = catchAsync(
     });
   }
 );
+
+export const getAllProgramSlugs = catchAsync(async (req, res) => {
+  const programs = await Program.find().select("slug updatedAt");
+
+  res.status(httpStatus.OK).json({
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Program fetched successfully",
+    data: programs,
+  });
+});
