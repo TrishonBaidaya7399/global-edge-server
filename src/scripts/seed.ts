@@ -1,10 +1,14 @@
-import mongoose from "mongoose";
+import mongoose, { Document, Types } from "mongoose";
 import config from "../app/config";
 import { Country } from "../app/module/Country/country.model";
 import University from "../app/module/university/university.model";
-import { FieldCategory } from "../app/module/fieldCategory/fieldCategory.model"; // Adjust path as needed
-import { Program } from "../app/module/program/program.mode";
+import { FieldCategory } from "../app/module/fieldCategory/fieldCategory.model";
 import slugify from "slugify";
+import { Program } from "../app/module/program/program.mode";
+import {
+  IScholarship,
+  Scholarship,
+} from "../app/module/scholership/scholarship.model";
 
 // Sample countries data
 const countriesData = [
@@ -113,7 +117,6 @@ const fieldCategoriesData = [
 // Function to create universities data based on countries
 const createUniversitiesData = (countries: any[]) => {
   const universitiesData = [];
-
   const usa = countries.find((c) => c.code === "US");
   const uk = countries.find((c) => c.code === "GB");
   const canada = countries.find((c) => c.code === "CA");
@@ -196,7 +199,6 @@ const createUniversitiesData = (countries: any[]) => {
       }
     );
   }
-
   if (uk) {
     universitiesData.push(
       {
@@ -247,7 +249,6 @@ const createUniversitiesData = (countries: any[]) => {
       }
     );
   }
-
   if (canada) {
     universitiesData.push({
       name: "University of Toronto",
@@ -274,7 +275,6 @@ const createUniversitiesData = (countries: any[]) => {
       is_active: true,
     });
   }
-
   if (australia) {
     universitiesData.push({
       name: "University of Melbourne",
@@ -301,7 +301,6 @@ const createUniversitiesData = (countries: any[]) => {
       is_active: true,
     });
   }
-
   if (bangladesh) {
     universitiesData.push(
       {
@@ -354,14 +353,12 @@ const createUniversitiesData = (countries: any[]) => {
       }
     );
   }
-
   return universitiesData;
 };
 
 // Function to create programs data based on universities and field categories
 const createProgramsData = (universities: any[], categories: any[]) => {
   const programsData = [];
-
   // Find universities
   const harvard = universities.find((u) => u.slug === "harvard-university");
   const stanford = universities.find((u) => u.slug === "stanford-university");
@@ -376,7 +373,6 @@ const createProgramsData = (universities: any[], categories: any[]) => {
   );
   const dhaka = universities.find((u) => u.slug === "university-of-dhaka");
   const buet = universities.find((u) => u.slug === "buet");
-
   // Find categories
   const computerScience = categories.find(
     (c) => c.slug === "computer-science-it"
@@ -384,6 +380,41 @@ const createProgramsData = (universities: any[], categories: any[]) => {
   const business = categories.find((c) => c.slug === "business-management");
   const engineering = categories.find((c) => c.slug === "engineering");
   const medicine = categories.find((c) => c.slug === "medicine-health");
+
+  const defaultLanguageRequirements = [
+    {
+      test_type: "IELTS",
+      overall_score: "",
+      reading: "",
+      writing: "",
+      listening: "",
+      speaking: "",
+    },
+    {
+      test_type: "TOEFL",
+      overall_score: "",
+      reading: "",
+      writing: "",
+      listening: "",
+      speaking: "",
+    },
+    {
+      test_type: "PTE",
+      overall_score: "",
+      reading: "",
+      writing: "",
+      listening: "",
+      speaking: "",
+    },
+    {
+      test_type: "DUOLINGO",
+      overall_score: "",
+      reading: "",
+      writing: "",
+      listening: "",
+      speaking: "",
+    },
+  ];
 
   // Harvard Programs
   if (harvard && computerScience && business && medicine && engineering) {
@@ -431,6 +462,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             writing: "6.5",
             listening: "6.5",
             speaking: "6.5",
+          },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "IELTS"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What are the prerequisites for this program?",
+            answer:
+              "Applicants need a bachelor’s degree in computer science or a related field, with strong programming skills and knowledge of algorithms.",
+          },
+          {
+            question: "Is financial aid available?",
+            answer:
+              "Yes, financial aid and scholarships are available based on merit and need. Check the university’s financial aid office for details.",
           },
         ],
       },
@@ -483,6 +529,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             listening: "25",
             speaking: "25",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "TOEFL"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What kind of work experience is required?",
+            answer:
+              "Applicants should have at least 2 years of professional work experience, preferably in a leadership or managerial role.",
+          },
+          {
+            question: "Can I apply as an international student?",
+            answer:
+              "Yes, international students are welcome. You’ll need to meet the TOEFL or IELTS requirements and provide a visa for study in the US.",
+          },
         ],
       },
       {
@@ -527,6 +588,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             writing: "6.5",
             listening: "6.5",
             speaking: "6.5",
+          },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "IELTS"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What career paths are available after this program?",
+            answer:
+              "Graduates can pursue careers in finance, consulting, policy analysis, or further studies in economics or related fields.",
+          },
+          {
+            question: "Are there internship opportunities?",
+            answer:
+              "Yes, Harvard provides access to internship programs through its career services office.",
           },
         ],
       },
@@ -574,6 +650,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             listening: "25",
             speaking: "25",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "TOEFL"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What are the admission requirements for the MD program?",
+            answer:
+              "Applicants need a bachelor’s degree, strong MCAT scores, and relevant clinical or research experience.",
+          },
+          {
+            question: "Is residency placement guaranteed?",
+            answer:
+              "While not guaranteed, Harvard Medical School has a strong track record of placing graduates in top residency programs.",
+          },
         ],
       },
       {
@@ -620,11 +711,25 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             listening: "6.0",
             speaking: "6.0",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "IELTS"
+          ),
+        ],
+        faqs: [
+          {
+            question: "Is this program suitable for beginners?",
+            answer:
+              "Yes, the program is designed for beginners with basic knowledge of statistics and programming.",
+          },
+          {
+            question: "Can I take this program while working full-time?",
+            answer:
+              "Yes, the online and part-time format is ideal for working professionals.",
+          },
         ],
       }
     );
   }
-
   // Stanford Programs
   if (stanford && computerScience && engineering && business) {
     programsData.push(
@@ -672,6 +777,20 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             listening: "6.5",
             speaking: "6.5",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "IELTS"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What programming languages are taught?",
+            answer: "The program covers languages like Python, Java, and C++.",
+          },
+          {
+            question: "Are there opportunities for industry projects?",
+            answer:
+              "Yes, Stanford partners with tech companies for internships and projects.",
+          },
         ],
       },
       {
@@ -717,6 +836,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             writing: "25",
             listening: "25",
             speaking: "25",
+          },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "TOEFL"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What research opportunities are available?",
+            answer:
+              "Students can participate in cutting-edge research in signal processing and related fields.",
+          },
+          {
+            question: "Is this program suitable for international students?",
+            answer:
+              "Yes, international students are welcome, provided they meet the TOEFL or IELTS requirements.",
           },
         ],
       },
@@ -768,6 +902,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             listening: "25",
             speaking: "25",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "TOEFL"
+          ),
+        ],
+        faqs: [
+          {
+            question: "Can I work while pursuing this MBA?",
+            answer:
+              "Yes, the part-time and hybrid format is designed for working professionals.",
+          },
+          {
+            question: "What networking opportunities are available?",
+            answer:
+              "The program offers access to Stanford’s extensive alumni network and industry connections.",
+          },
         ],
       },
       {
@@ -814,6 +963,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             listening: "6.5",
             speaking: "6.5",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "IELTS"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What are the research focus areas?",
+            answer:
+              "The program focuses on data science, including machine learning, big data, and statistical analysis.",
+          },
+          {
+            question: "Are funding opportunities available?",
+            answer:
+              "Yes, PhD students may receive funding through fellowships, teaching, or research assistantships.",
+          },
         ],
       },
       {
@@ -859,11 +1023,25 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             listening: "6.0",
             speaking: "6.0",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "IELTS"
+          ),
+        ],
+        faqs: [
+          {
+            question: "Is prior cybersecurity experience required?",
+            answer:
+              "No, but familiarity with networking and programming is recommended.",
+          },
+          {
+            question: "Is this program recognized by employers?",
+            answer:
+              "Yes, Stanford’s credentials are highly regarded in the cybersecurity industry.",
+          },
         ],
       }
     );
   }
-
   // MIT Programs
   if (mit && engineering && computerScience && medicine) {
     programsData.push(
@@ -909,6 +1087,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             writing: "25",
             listening: "25",
             speaking: "25",
+          },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "TOEFL"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What kind of projects will I work on?",
+            answer:
+              "Students work on robotics projects, including autonomous systems and robotic control.",
+          },
+          {
+            question: "Are there collaboration opportunities with industry?",
+            answer:
+              "Yes, MIT has partnerships with leading tech companies for research and internships.",
           },
         ],
       },
@@ -956,6 +1149,21 @@ const createProgramsData = (universities: any[], categories: any[]) => {
             listening: "6.5",
             speaking: "6.5",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "IELTS"
+          ),
+        ],
+        faqs: [
+          {
+            question: "What career options are available after graduation?",
+            answer:
+              "Graduates can work in biomedical engineering, pharmaceuticals, or pursue medical school.",
+          },
+          {
+            question: "Are there research opportunities for undergraduates?",
+            answer:
+              "Yes, MIT encourages undergraduates to participate in cutting-edge bioengineering research.",
+          },
         ],
       },
       {
@@ -995,1629 +1203,575 @@ const createProgramsData = (universities: any[], categories: any[]) => {
         ],
         language_requirements: [
           {
-            test_type: "TOEFL",
-            overall_score: "100",
-            reading: "25",
-            writing: "25",
-            listening: "25",
-            speaking: "25",
-          },
-        ],
-      },
-      {
-        name: "Certificate in Machine Learning",
-        concentration: "",
-        university: mit._id,
-        degree_type: "certificate",
-        category: computerScience._id,
-        description:
-          "A short-term program focusing on machine learning techniques.",
-        overview:
-          "Covers supervised and unsupervised learning, neural networks, and applications.",
-        duration_months: 6,
-        duration_display: "6 months",
-        study_mode: "part-time",
-        attendance_type: "online",
-        language_of_instruction: "English",
-        total_credits: 15,
-        application_fee: 50,
-        tuition_fee_local: 12000,
-        tuition_fee_international: 15000,
-        tuition_fee_currency: "USD",
-        tuition_fee_period: "total",
-        intake_months: [1, 9],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.0, minScore: 2.8 },
-        process_time: 30,
-        work_permit: "Not applicable",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree or equivalent.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
             test_type: "IELTS",
-            overall_score: "6.5",
-            reading: "6.0",
-            writing: "6.0",
-            listening: "6.0",
-            speaking: "6.0",
+            overall_score: "7.0",
+            reading: "6.5",
+            writing: "6.5",
+            listening: "6.5",
+            speaking: "6.5",
           },
+          ...defaultLanguageRequirements.filter(
+            (req) => req.test_type !== "IELTS"
+          ),
         ],
-      },
-      {
-        name: "Master of Engineering in Civil Engineering",
-        concentration: "Structural Engineering",
-        university: mit._id,
-        degree_type: "master",
-        category: engineering._id,
-        description:
-          "A graduate program focusing on civil engineering and structural design.",
-        overview: "Covers advanced structural analysis and design techniques.",
-        duration_months: 24,
-        duration_display: "2 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 66,
-        application_fee: 75,
-        tuition_fee_local: 50000,
-        tuition_fee_international: 55000,
-        tuition_fee_currency: "USD",
-        tuition_fee_period: "per_year",
-        intake_months: [9],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
-        process_time: 60,
-        work_permit: "Optional Practical Training (OPT) available",
-        admission_requirements: [
+        faqs: [
           {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree in engineering or related field.",
-            mandatory: true,
+            question: "What are the main research areas in this program?",
+            answer:
+              "The program focuses on AI, machine learning, neural networks, and computer vision.",
           },
-        ],
-        language_requirements: [
           {
-            test_type: "TOEFL",
-            overall_score: "100",
-            reading: "25",
-            writing: "25",
-            listening: "25",
-            speaking: "25",
+            question: "Is funding available for PhD students?",
+            answer:
+              "Yes, funding is available through fellowships, research assistantships, and teaching positions.",
           },
         ],
       }
     );
   }
-
   // Oxford Programs
-  if (oxford && medicine && business && computerScience) {
-    programsData.push(
-      {
-        name: "Bachelor of Medicine, Bachelor of Surgery (MBBS)",
-        concentration: "",
-        university: oxford._id,
-        degree_type: "bachelor",
-        category: medicine._id,
-        description:
-          "A prestigious medical program preparing students for a career in medicine.",
-        overview:
-          "Covers clinical practice, medical sciences, and patient care.",
-        duration_months: 72,
-        duration_display: "6 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 180,
-        application_fee: 75,
-        tuition_fee_local: 9000,
-        tuition_fee_international: 35000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "per_year",
-        intake_months: [10],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.5 },
-        process_time: 90,
-        work_permit: "Post-study work visa available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "A-Levels",
-            description: "A-levels with high grades in sciences.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.5",
-            reading: "7.0",
-            writing: "7.0",
-            listening: "7.0",
-            speaking: "7.0",
-          },
-        ],
-      },
-      {
-        name: "Master of Science in Financial Economics",
-        concentration: "",
-        university: oxford._id,
-        degree_type: "master",
-        category: business._id,
-        description:
-          "A graduate program focusing on financial economics and quantitative methods.",
-        overview:
-          "Covers financial markets, econometrics, and investment strategies.",
-        duration_months: 12,
-        duration_display: "1 year",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 48,
-        application_fee: 75,
-        tuition_fee_local: 20000,
-        tuition_fee_international: 35000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "per_year",
-        intake_months: [10],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
-        process_time: 60,
-        work_permit: "Post-study work visa available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree in economics or related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.5",
-            reading: "7.0",
-            writing: "7.0",
-            listening: "7.0",
-            speaking: "7.0",
-          },
-        ],
-      },
-      {
-        name: "PhD in Computer Science",
-        concentration: "Quantum Computing",
-        university: oxford._id,
-        degree_type: "phd",
-        category: computerScience._id,
-        description:
-          "A research-focused program in computer science with an emphasis on quantum computing.",
-        overview:
-          "Advanced research in quantum algorithms and computing systems.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 90,
-        application_fee: 75,
-        tuition_fee_local: 10000,
-        tuition_fee_international: 28000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "per_year",
-        intake_months: [10],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.6 },
-        process_time: 90,
-        work_permit: "Post-study work visa available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Master’s Degree",
-            description: "A master’s degree in a related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.5",
-            reading: "7.0",
-            writing: "7.0",
-            listening: "7.0",
-            speaking: "7.0",
-          },
-        ],
-      },
-      {
-        name: "Diploma in Global Health",
-        concentration: "",
-        university: oxford._id,
-        degree_type: "diploma",
-        category: medicine._id,
-        description:
-          "A program focusing on global health challenges and solutions.",
-        overview:
-          "Covers epidemiology, health policy, and global health systems.",
-        duration_months: 12,
-        duration_display: "1 year",
-        study_mode: "part-time",
-        attendance_type: "hybrid",
-        language_of_instruction: "English",
-        total_credits: 30,
-        application_fee: 50,
-        tuition_fee_local: 8000,
-        tuition_fee_international: 15000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "total",
-        intake_months: [10],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.2, minScore: 3.0 },
-        process_time: 30,
-        work_permit: "Not applicable",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree or equivalent.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.0",
-            reading: "6.5",
-            writing: "6.5",
-            listening: "6.5",
-            speaking: "6.5",
-          },
-        ],
-      },
-      {
-        name: "Bachelor of Arts in Business Studies",
-        concentration: "",
-        university: oxford._id,
-        degree_type: "bachelor",
-        category: business._id,
-        description:
-          "An undergraduate program in business studies and management.",
-        overview: "Covers business fundamentals, marketing, and finance.",
-        duration_months: 36,
-        duration_display: "3 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 120,
-        application_fee: 75,
-        tuition_fee_local: 9000,
-        tuition_fee_international: 30000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "per_year",
-        intake_months: [10],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.6, minScore: 3.3 },
-        process_time: 45,
-        work_permit: "Post-study work visa available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "A-Levels",
-            description: "A-levels with strong grades.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.0",
-            reading: "6.5",
-            writing: "6.5",
-            listening: "6.5",
-            speaking: "6.5",
-          },
-        ],
-      }
-    );
+  if (oxford && computerScience && business) {
+    programsData.push({
+      name: "MSc in Computer Science",
+      concentration: "Machine Learning",
+      university: oxford._id,
+      degree_type: "master",
+      category: computerScience._id,
+      description:
+        "A graduate program focusing on advanced computer science with an emphasis on machine learning.",
+      overview:
+        "Covers machine learning algorithms, data analysis, and computational theory.",
+      duration_months: 12,
+      duration_display: "1 year",
+      study_mode: "full-time",
+      attendance_type: "on-campus",
+      language_of_instruction: "English",
+      total_credits: 60,
+      application_fee: 75,
+      tuition_fee_local: 25000,
+      tuition_fee_international: 35000,
+      tuition_fee_currency: "GBP",
+      tuition_fee_period: "per_year",
+      intake_months: [10],
+      is_featured: true,
+      is_active: true,
+      gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
+      process_time: 60,
+      work_permit: "Graduate visa available for up to 2 years",
+      admission_requirements: [
+        {
+          type: "academic",
+          name: "Bachelor’s Degree",
+          description:
+            "A first-class or upper second-class honours degree in a related field.",
+          mandatory: true,
+        },
+      ],
+      language_requirements: [
+        {
+          test_type: "IELTS",
+          overall_score: "7.5",
+          reading: "7.0",
+          writing: "7.0",
+          listening: "7.0",
+          speaking: "7.0",
+        },
+        ...defaultLanguageRequirements.filter(
+          (req) => req.test_type !== "IELTS"
+        ),
+      ],
+      faqs: [
+        {
+          question: "What is the structure of the MSc program?",
+          answer:
+            "The program includes taught courses, practical assignments, and a research dissertation.",
+        },
+        {
+          question: "Are scholarships available for international students?",
+          answer:
+            "Yes, Oxford offers various scholarships, including the Clarendon Fund and college-specific awards.",
+        },
+      ],
+    });
   }
-
   // Cambridge Programs
-  if (cambridge && computerScience && engineering && business) {
-    programsData.push(
-      {
-        name: "Master of Philosophy in Advanced Computer Science",
-        concentration: "Machine Learning",
-        university: cambridge._id,
-        degree_type: "master",
-        category: computerScience._id,
-        description:
-          "An advanced program focusing on cutting-edge computer science research.",
-        overview: "Specializes in machine learning and data science.",
-        duration_months: 12,
-        duration_display: "1 year",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 48,
-        application_fee: 75,
-        tuition_fee_local: 12000,
-        tuition_fee_international: 30000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "per_year",
-        intake_months: [10],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
-        process_time: 60,
-        work_permit: "Post-study work visa available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description:
-              "A bachelor’s degree in computer science or related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.5",
-            reading: "7.0",
-            writing: "7.0",
-            listening: "7.0",
-            speaking: "7.0",
-          },
-        ],
-      },
-      {
-        name: "Bachelor of Engineering",
-        concentration: "Civil Engineering",
-        university: cambridge._id,
-        degree_type: "bachelor",
-        category: engineering._id,
-        description: "An undergraduate program in civil engineering.",
-        overview:
-          "Covers structural engineering, geotechnical engineering, and construction.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 120,
-        application_fee: 75,
-        tuition_fee_local: 9000,
-        tuition_fee_international: 32000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "per_year",
-        intake_months: [10],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.6, minScore: 3.3 },
-        process_time: 45,
-        work_permit: "Post-study work visa available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "A-Levels",
-            description: "A-levels with high grades in math and physics.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.5",
-            reading: "7.0",
-            writing: "7.0",
-            listening: "7.0",
-            speaking: "7.0",
-          },
-        ],
-      },
-      {
-        name: "Master of Business Administration",
-        concentration: "Entrepreneurship",
-        university: cambridge._id,
-        degree_type: "master",
-        category: business._id,
-        description:
-          "An MBA program with a focus on entrepreneurship and innovation.",
-        overview:
-          "Prepares students for starting and managing innovative businesses.",
-        duration_months: 12,
-        duration_display: "1 year",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 48,
-        application_fee: 150,
-        tuition_fee_local: 20000,
-        tuition_fee_international: 35000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "per_year",
-        intake_months: [10],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: "3.7", minScore: "3.5" },
-        process_time: 90,
-        work_permit: "Post-study work visa available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "Any bachelor’s degree.",
-            mandatory: true,
-          },
-          {
-            type: "professional",
-            name: "Work Experience",
-            description: "Minimum 3 years of work experience.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.5",
-            reading: "7.0",
-            writing: "7.0",
-            listening: "7.0",
-            speaking: "7.0",
-          },
-        ],
-      },
-      {
-        name: "PhD in Engineering",
-        concentration: "Aerospace Engineering",
-        university: cambridge._id,
-        degree_type: "phd",
-        category: engineering._id,
-        description: "A research-focused program in aerospace engineering.",
-        overview:
-          "Advanced research in aerodynamics, propulsion, and aerospace systems.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 90,
-        application_fee: 75,
-        tuition_fee_local: 10000,
-        tuition_fee_international: 28000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "per_year",
-        intake_months: [10],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.6 },
-        process_time: 90,
-        work_permit: "Post-study work visa available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Master’s Degree",
-            description: "A master’s degree in engineering or related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.5",
-            reading: "7.0",
-            writing: "7.0",
-            listening: "7.0",
-            speaking: "7.0",
-          },
-        ],
-      },
-      {
-        name: "Certificate in Data Analytics",
-        concentration: "",
-        university: cambridge._id,
-        degree_type: "certificate",
-        category: computerScience._id,
-        description:
-          "A short-term program focusing on data analytics techniques.",
-        overview:
-          "Covers data analysis, visualization, and statistical methods.",
-        duration_months: 6,
-        duration_display: "6 months",
-        study_mode: "part-time",
-        attendance_type: "online",
-        language_of_instruction: "English",
-        total_credits: 15,
-        application_fee: 50,
-        tuition_fee_local: 8000,
-        tuition_fee_international: 12000,
-        tuition_fee_currency: "GBP",
-        tuition_fee_period: "total",
-        intake_months: [1, 10],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.0, minScore: 2.8 },
-        process_time: 30,
-        work_permit: "Not applicable",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree or equivalent.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.0",
-            reading: "6.5",
-            writing: "6.5",
-            listening: "6.5",
-            speaking: "6.5",
-          },
-        ],
-      }
-    );
+  if (cambridge && engineering && medicine) {
+    programsData.push({
+      name: "MEng in Chemical Engineering",
+      concentration: "",
+      university: cambridge._id,
+      degree_type: "master",
+      category: engineering._id,
+      description:
+        "A master’s program in chemical engineering with a focus on advanced processes.",
+      overview:
+        "Covers chemical process design, thermodynamics, and sustainable engineering.",
+      duration_months: 48,
+      duration_display: "4 years",
+      study_mode: "full-time",
+      attendance_type: "on-campus",
+      language_of_instruction: "English",
+      total_credits: 120,
+      application_fee: 70,
+      tuition_fee_local: 9000,
+      tuition_fee_international: 33000,
+      tuition_fee_currency: "GBP",
+      tuition_fee_period: "per_year",
+      intake_months: [10],
+      is_featured: true,
+      is_active: true,
+      gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.6 },
+      process_time: 60,
+      work_permit: "Graduate visa available for up to 2 years",
+      admission_requirements: [
+        {
+          type: "academic",
+          name: "High School Diploma",
+          description: "A-levels or equivalent with strong grades in sciences.",
+          mandatory: true,
+        },
+      ],
+      language_requirements: [
+        {
+          test_type: "IELTS",
+          overall_score: "7.5",
+          reading: "7.0",
+          writing: "7.0",
+          listening: "7.0",
+          speaking: "7.0",
+        },
+        ...defaultLanguageRequirements.filter(
+          (req) => req.test_type !== "IELTS"
+        ),
+      ],
+      faqs: [
+        {
+          question: "What are the entry requirements for this program?",
+          answer:
+            "Applicants need A-levels or equivalent with high grades in mathematics, physics, and chemistry.",
+        },
+        {
+          question: "Are there practical components in this program?",
+          answer:
+            "Yes, the program includes laboratory work and industry-relevant projects.",
+        },
+      ],
+    });
   }
-
   // Toronto Programs
-  if (toronto && business && computerScience && medicine) {
-    programsData.push(
-      {
-        name: "Master of Business Administration",
-        concentration: "Finance",
-        university: toronto._id,
-        degree_type: "master",
-        category: business._id,
-        description:
-          "An MBA program with a focus on finance and business strategy.",
-        overview:
-          "Prepares students for leadership roles in finance and consulting.",
-        duration_months: 24,
-        duration_display: "2 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 72,
-        application_fee: 125,
-        tuition_fee_local: 45000,
-        tuition_fee_international: 60000,
-        tuition_fee_currency: "CAD",
-        tuition_fee_period: "per_year",
-        intake_months: [9],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
-        process_time: 90,
-        work_permit: "Post-Graduate Work Permit (PGWP) available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "Any bachelor’s degree.",
-            mandatory: true,
-          },
-          {
-            type: "professional",
-            name: "Work Experience",
-            description: "Minimum 2 years of work experience.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "TOEFL",
-            overall_score: "100",
-            reading: "22",
-            writing: "22",
-            listening: "22",
-            speaking: "22",
-          },
-        ],
-      },
-      {
-        name: "Bachelor of Science in Computer Science",
-        concentration: "Data Science",
-        university: toronto._id,
-        degree_type: "bachelor",
-        category: computerScience._id,
-        description:
-          "An undergraduate program focusing on computer science and data science.",
-        overview:
-          "Covers programming, algorithms, and data analysis techniques.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 120,
-        application_fee: 100,
-        tuition_fee_local: 40000,
-        tuition_fee_international: 55000,
-        tuition_fee_currency: "CAD",
-        tuition_fee_period: "per_year",
-        intake_months: [9],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
-        process_time: 45,
-        work_permit: "Post-Graduate Work Permit (PGWP) available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "High School Diploma",
-            description: "High school diploma with strong math grades.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.5",
-            reading: "6.0",
-            writing: "6.0",
-            listening: "6.0",
-            speaking: "6.0",
-          },
-        ],
-      },
-      {
-        name: "Master of Public Health",
-        concentration: "",
-        university: toronto._id,
-        degree_type: "master",
-        category: medicine._id,
-        description:
-          "A graduate program focusing on public health and epidemiology.",
-        overview:
-          "Covers health policy, disease prevention, and community health.",
-        duration_months: 24,
-        duration_display: "2 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 60,
-        application_fee: 120,
-        tuition_fee_local: 30000,
-        tuition_fee_international: 45000,
-        tuition_fee_currency: "CAD",
-        tuition_fee_period: "per_year",
-        intake_months: [9],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
-        process_time: 60,
-        work_permit: "Post-Graduate Work Permit (PGWP) available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree in a related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "TOEFL",
-            overall_score: "100",
-            reading: "22",
-            writing: "22",
-            listening: "22",
-            speaking: "22",
-          },
-        ],
-      },
-      {
-        name: "PhD in Management",
-        concentration: "Organizational Behavior",
-        university: toronto._id,
-        degree_type: "phd",
-        category: business._id,
-        description:
-          "A research-focused program in management and organizational behavior.",
-        overview:
-          "Advanced research in leadership, organizational theory, and human resources.",
-        duration_months: 60,
-        duration_display: "5 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 90,
-        application_fee: 125,
-        tuition_fee_local: 30000,
-        tuition_fee_international: 40000,
-        tuition_fee_currency: "CAD",
-        tuition_fee_period: "per_year",
-        intake_months: [9],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
-        process_time: 90,
-        work_permit: "Post-Graduate Work Permit (PGWP) available",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Master’s Degree",
-            description: "A master’s degree in a related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "TOEFL",
-            overall_score: "100",
-            reading: "22",
-            writing: "22",
-            listening: "22",
-            speaking: "22",
-          },
-        ],
-      },
-      {
-        name: "Diploma in Health Informatics",
-        concentration: "",
-        university: toronto._id,
-        degree_type: "diploma",
-        category: medicine._id,
-        description:
-          "A program focusing on health informatics and data management.",
-        overview:
-          "Covers health IT systems, data analysis, and healthcare delivery.",
-        duration_months: 12,
-        duration_display: "1 year",
-        study_mode: "part-time",
-        attendance_type: "online",
-        language_of_instruction: "English",
-        total_credits: 30,
-        application_fee: 75,
-        tuition_fee_local: 15000,
-        tuition_fee_international: 20000,
-        tuition_fee_currency: "CAD",
-        tuition_fee_period: "total",
-        intake_months: [1, 9],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.2, minScore: 3.0 },
-        process_time: 30,
-        work_permit: "Not applicable",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree or equivalent.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.5",
-            reading: "6.0",
-            writing: "6.0",
-            listening: "6.0",
-            speaking: "6.0",
-          },
-        ],
-      }
-    );
+  if (toronto && computerScience && business) {
+    programsData.push({
+      name: "Master of Management Analytics",
+      concentration: "",
+      university: toronto._id,
+      degree_type: "master",
+      category: business._id,
+      description:
+        "A graduate program combining management with data analytics skills.",
+      overview:
+        "Focuses on data-driven decision-making, business analytics, and leadership.",
+      duration_months: 12,
+      duration_display: "1 year",
+      study_mode: "full-time",
+      attendance_type: "on-campus",
+      language_of_instruction: "English",
+      total_credits: 60,
+      application_fee: 120,
+      tuition_fee_local: 30000,
+      tuition_fee_international: 45000,
+      tuition_fee_currency: "CAD",
+      tuition_fee_period: "per_year",
+      intake_months: [9],
+      is_featured: true,
+      is_active: true,
+      gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
+      process_time: 60,
+      work_permit: "Post-Graduation Work Permit (PGWP) available",
+      admission_requirements: [
+        {
+          type: "academic",
+          name: "Bachelor’s Degree",
+          description: "A bachelor’s degree with a strong academic record.",
+          mandatory: true,
+        },
+      ],
+      language_requirements: [
+        {
+          test_type: "IELTS",
+          overall_score: "7.0",
+          reading: "6.5",
+          writing: "6.5",
+          listening: "6.5",
+          speaking: "6.5",
+        },
+        ...defaultLanguageRequirements.filter(
+          (req) => req.test_type !== "IELTS"
+        ),
+      ],
+      faqs: [
+        {
+          question: "What skills will I gain from this program?",
+          answer:
+            "You’ll gain skills in data analytics, business strategy, and leadership.",
+        },
+        {
+          question: "Is work experience required?",
+          answer:
+            "Prior work experience is preferred but not mandatory for this program.",
+        },
+      ],
+    });
   }
-
   // Melbourne Programs
-  if (melbourne && medicine && engineering && business) {
-    programsData.push(
-      {
-        name: "Doctor of Medicine (MD)",
-        concentration: "",
-        university: melbourne._id,
-        degree_type: "phd",
-        category: medicine._id,
-        description:
-          "A professional doctorate program for medical practitioners.",
-        overview:
-          "Advanced training in clinical practice and medical research.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 120,
-        application_fee: 100,
-        tuition_fee_local: 50000,
-        tuition_fee_international: 80000,
-        tuition_fee_currency: "AUD",
-        tuition_fee_period: "per_year",
-        intake_months: [2, 7],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.5 },
-        process_time: 90,
-        work_permit: "Post-Study Work Visa (Temporary Graduate Visa)",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree in a related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "7.0",
-            reading: "6.5",
-            writing: "6.5",
-            listening: "6.5",
-            speaking: "6.5",
-          },
-        ],
-      },
-      {
-        name: "Master of Engineering in Biomedical Engineering",
-        concentration: "",
-        university: melbourne._id,
-        degree_type: "master",
-        category: engineering._id,
-        description: "A graduate program in biomedical engineering.",
-        overview:
-          "Covers medical devices, biomechanics, and tissue engineering.",
-        duration_months: 24,
-        duration_display: "2 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 60,
-        application_fee: 100,
-        tuition_fee_local: 40000,
-        tuition_fee_international: 60000,
-        tuition_fee_currency: "AUD",
-        tuition_fee_period: "per_year",
-        intake_months: [2, 7],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
-        process_time: 60,
-        work_permit: "Post-Study Work Visa (Temporary Graduate Visa)",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree in engineering or related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.5",
-            reading: "6.0",
-            writing: "6.0",
-            listening: "6.0",
-            speaking: "6.0",
-          },
-        ],
-      },
-      {
-        name: "Bachelor of Commerce",
-        concentration: "Marketing",
-        university: melbourne._id,
-        degree_type: "bachelor",
-        category: business._id,
-        description:
-          "An undergraduate program in commerce with a focus on marketing.",
-        overview:
-          "Covers marketing strategies, consumer behavior, and business analytics.",
-        duration_months: 36,
-        duration_display: "3 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 120,
-        application_fee: 100,
-        tuition_fee_local: 35000,
-        tuition_fee_international: 50000,
-        tuition_fee_currency: "AUD",
-        tuition_fee_period: "per_year",
-        intake_months: [2, 7],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
-        process_time: 45,
-        work_permit: "Post-Study Work Visa (Temporary Graduate Visa)",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "High School Diploma",
-            description: "High school diploma with strong grades.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.5",
-            reading: "6.0",
-            writing: "6.0",
-            listening: "6.0",
-            speaking: "6.0",
-          },
-        ],
-      },
-      {
-        name: "Certificate in Public Health",
-        concentration: "",
-        university: melbourne._id,
-        degree_type: "certificate",
-        category: medicine._id,
-        description:
-          "A short-term program focusing on public health principles.",
-        overview:
-          "Covers epidemiology, health promotion, and community health.",
-        duration_months: 6,
-        duration_display: "6 months",
-        study_mode: "part-time",
-        attendance_type: "online",
-        language_of_instruction: "English",
-        total_credits: 15,
-        application_fee: 50,
-        tuition_fee_local: 10000,
-        tuition_fee_international: 15000,
-        tuition_fee_currency: "AUD",
-        tuition_fee_period: "total",
-        intake_months: [2, 7],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.0, minScore: 2.8 },
-        process_time: 30,
-        work_permit: "Not applicable",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree or equivalent.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.5",
-            reading: "6.0",
-            writing: "6.0",
-            listening: "6.0",
-            speaking: "6.0",
-          },
-        ],
-      },
-      {
-        name: "PhD in Business and Economics",
-        concentration: "",
-        university: melbourne._id,
-        degree_type: "phd",
-        category: business._id,
-        description: "A research-focused program in business and economics.",
-        overview:
-          "Advanced research in economic theory, finance, and business strategy.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 90,
-        application_fee: 100,
-        tuition_fee_local: 35000,
-        tuition_fee_international: 50000,
-        tuition_fee_currency: "AUD",
-        tuition_fee_period: "per_year",
-        intake_months: [2, 7],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "gpa", score: 3.7, minScore: 3.5 },
-        process_time: 90,
-        work_permit: "Post-Study Work Visa (Temporary Graduate Visa)",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Master’s Degree",
-            description: "A master’s degree in a related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.5",
-            reading: "6.0",
-            writing: "6.0",
-            listening: "6.0",
-            speaking: "6.0",
-          },
-        ],
-      }
-    );
+  if (melbourne && medicine && engineering) {
+    programsData.push({
+      name: "Doctor of Medicine",
+      concentration: "",
+      university: melbourne._id,
+      degree_type: "phd",
+      category: medicine._id,
+      description:
+        "A professional doctorate program for medical practitioners.",
+      overview:
+        "Provides advanced clinical training and research opportunities.",
+      duration_months: 48,
+      duration_display: "4 years",
+      study_mode: "full-time",
+      attendance_type: "on-campus",
+      language_of_instruction: "English",
+      total_credits: 120,
+      application_fee: 100,
+      tuition_fee_local: 45000,
+      tuition_fee_international: 80000,
+      tuition_fee_currency: "AUD",
+      tuition_fee_period: "per_year",
+      intake_months: [2],
+      is_featured: true,
+      is_active: true,
+      gpa_requirement: { type: "gpa", score: 3.8, minScore: 3.5 },
+      process_time: 90,
+      work_permit: "Post-Study Work Visa available",
+      admission_requirements: [
+        {
+          type: "academic",
+          name: "Bachelor’s Degree",
+          description:
+            "A bachelor’s degree in a related field and GAMSAT scores.",
+          mandatory: true,
+        },
+      ],
+      language_requirements: [
+        {
+          test_type: "IELTS",
+          overall_score: "7.0",
+          reading: "6.5",
+          writing: "6.5",
+          listening: "6.5",
+          speaking: "6.5",
+        },
+        ...defaultLanguageRequirements.filter(
+          (req) => req.test_type !== "IELTS"
+        ),
+      ],
+      faqs: [
+        {
+          question: "What is the GAMSAT requirement?",
+          answer:
+            "Applicants need a competitive GAMSAT score, typically above 50 in each section.",
+        },
+        {
+          question: "Are there clinical placements?",
+          answer:
+            "Yes, the program includes extensive clinical placements in leading hospitals.",
+        },
+      ],
+    });
   }
-
   // Dhaka Programs
-  if (dhaka && engineering && business && computerScience) {
-    programsData.push(
-      {
-        name: "Bachelor of Science in Civil Engineering",
-        concentration: "Structural Engineering",
-        university: dhaka._id,
-        degree_type: "bachelor",
-        category: engineering._id,
-        description:
-          "An undergraduate program focusing on civil engineering principles.",
-        overview:
-          "Covers structural design, construction, and infrastructure development.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 140,
-        application_fee: 50,
-        tuition_fee_local: 200000,
-        tuition_fee_international: 3000,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "per_year",
-        intake_months: [1, 7],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.0 },
-        process_time: 30,
-        work_permit: "Limited work permit options",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "HSC",
-            description: "Higher Secondary Certificate with strong grades.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.0",
-            reading: "5.5",
-            writing: "5.5",
-            listening: "5.5",
-            speaking: "5.5",
-          },
-        ],
-      },
-      {
-        name: "Master of Business Administration",
-        concentration: "Marketing",
-        university: dhaka._id,
-        degree_type: "master",
-        category: business._id,
-        description: "An MBA program focusing on marketing strategies.",
-        overview:
-          "Covers marketing management, consumer behavior, and branding.",
-        duration_months: 24,
-        duration_display: "2 years",
-        study_mode: "part-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 60,
-        application_fee: 50,
-        tuition_fee_local: 150000,
-        tuition_fee_international: 2500,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "per_year",
-        intake_months: [1, 7],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.2, minScore: 3.0 },
-        process_time: 45,
-        work_permit: "Limited work permit options",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "Any bachelor’s degree.",
-            mandatory: true,
-          },
-          {
-            type: "professional",
-            name: "Work Experience",
-            description: "Minimum 2 years of work experience.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.0",
-            reading: "5.5",
-            writing: "5.5",
-            listening: "5.5",
-            speaking: "5.5",
-          },
-        ],
-      },
-      {
-        name: "Bachelor of Science in Computer Science",
-        concentration: "Software Development",
-        university: dhaka._id,
-        degree_type: "bachelor",
-        category: computerScience._id,
-        description:
-          "An undergraduate program in computer science focusing on software development.",
-        overview:
-          "Covers programming, software engineering, and system design.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 140,
-        application_fee: 50,
-        tuition_fee_local: 180000,
-        tuition_fee_international: 2800,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "per_year",
-        intake_months: [1, 7],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.0 },
-        process_time: 30,
-        work_permit: "Limited work permit options",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "HSC",
-            description: "Higher Secondary Certificate with strong grades.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.0",
-            reading: "5.5",
-            writing: "5.5",
-            listening: "5.5",
-            speaking: "5.5",
-          },
-        ],
-      },
-      {
-        name: "PhD in Civil Engineering",
-        concentration: "Geotechnical Engineering",
-        university: dhaka._id,
-        degree_type: "phd",
-        category: engineering._id,
-        description: "A research-focused program in civil engineering.",
-        overview:
-          "Advanced research in geotechnical engineering and soil mechanics.",
-        duration_months: 60,
-        duration_display: "5 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 90,
-        application_fee: 50,
-        tuition_fee_local: 100000,
-        tuition_fee_international: 2000,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "per_year",
-        intake_months: [1, 7],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.2 },
-        process_time: 60,
-        work_permit: "Limited work permit options",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Master’s Degree",
-            description: "A master’s degree in engineering or related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.0",
-            reading: "5.5",
-            writing: "5.5",
-            listening: "5.5",
-            speaking: "5.5",
-          },
-        ],
-      },
-      {
-        name: "Diploma in Business Management",
-        concentration: "",
-        university: dhaka._id,
-        degree_type: "diploma",
-        category: business._id,
-        description: "A program focusing on business management fundamentals.",
-        overview: "Covers management principles, accounting, and marketing.",
-        duration_months: 12,
-        duration_display: "1 year",
-        study_mode: "part-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 30,
-        application_fee: 40,
-        tuition_fee_local: 80000,
-        tuition_fee_international: 1500,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "total",
-        intake_months: [1, 7],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.0, minScore: 2.8 },
-        process_time: 30,
-        work_permit: "Not applicable",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "HSC",
-            description: "Higher Secondary Certificate or equivalent.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "5.5",
-            reading: "5.0",
-            writing: "5.0",
-            listening: "5.0",
-            speaking: "5.0",
-          },
-        ],
-      }
-    );
+  if (dhaka && business && medicine) {
+    programsData.push({
+      name: "Bachelor of Business Administration",
+      concentration: "",
+      university: dhaka._id,
+      degree_type: "bachelor",
+      category: business._id,
+      description: "An undergraduate program in business administration.",
+      overview:
+        "Covers management, marketing, finance, and organizational behavior.",
+      duration_months: 48,
+      duration_display: "4 years",
+      study_mode: "full-time",
+      attendance_type: "on-campus",
+      language_of_instruction: "English",
+      total_credits: 120,
+      application_fee: 20,
+      tuition_fee_local: 5000,
+      tuition_fee_international: 8000,
+      tuition_fee_currency: "USD",
+      tuition_fee_period: "per_year",
+      intake_months: [7],
+      is_featured: true,
+      is_active: true,
+      gpa_requirement: { type: "gpa", score: 3.0, minScore: 2.8 },
+      process_time: 30,
+      work_permit: "Not applicable",
+      admission_requirements: [
+        {
+          type: "academic",
+          name: "High School Diploma",
+          description: "HSC or equivalent with good grades.",
+          mandatory: true,
+        },
+      ],
+      language_requirements: [
+        {
+          test_type: "IELTS",
+          overall_score: "6.0",
+          reading: "5.5",
+          writing: "5.5",
+          listening: "5.5",
+          speaking: "5.5",
+        },
+        ...defaultLanguageRequirements.filter(
+          (req) => req.test_type !== "IELTS"
+        ),
+      ],
+      faqs: [
+        {
+          question: "What is the medium of instruction?",
+          answer:
+            "The program is taught in English, with some courses offering Bengali options.",
+        },
+        {
+          question: "Are there job placement services?",
+          answer:
+            "Yes, the university offers career counseling and job placement support.",
+        },
+      ],
+    });
   }
-
   // BUET Programs
-  if (buet && engineering && computerScience) {
-    programsData.push(
-      {
-        name: "Master of Science in Electrical Engineering",
-        concentration: "Power Systems",
-        university: buet._id,
-        degree_type: "master",
-        category: engineering._id,
-        description:
-          "A graduate program focusing on electrical engineering and power systems.",
-        overview:
-          "Covers advanced topics in electrical power generation and distribution.",
-        duration_months: 24,
-        duration_display: "2 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 60,
-        application_fee: 50,
-        tuition_fee_local: 150000,
-        tuition_fee_international: 2500,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "per_year",
-        intake_months: [1, 7],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.2 },
-        process_time: 45,
-        work_permit: "Limited work permit options",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree in electrical engineering.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.0",
-            reading: "5.5",
-            writing: "5.5",
-            listening: "5.5",
-            speaking: "5.5",
-          },
-        ],
-      },
-      {
-        name: "Bachelor of Science in Computer Science and Engineering",
-        concentration: "",
-        university: buet._id,
-        degree_type: "bachelor",
-        category: computerScience._id,
-        description:
-          "An undergraduate program in computer science and engineering.",
-        overview: "Covers programming, algorithms, and computer systems.",
-        duration_months: 48,
-        duration_display: "4 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 140,
-        application_fee: 50,
-        tuition_fee_local: 180000,
-        tuition_fee_international: 2800,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "per_year",
-        intake_months: [1, 7],
-        is_featured: true,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.0 },
-        process_time: 30,
-        work_permit: "Limited work permit options",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "HSC",
-            description: "Higher Secondary Certificate with strong grades.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.0",
-            reading: "5.5",
-            writing: "5.5",
-            listening: "5.5",
-            speaking: "5.5",
-          },
-        ],
-      },
-      {
-        name: "PhD in Mechanical Engineering",
-        concentration: "Thermal Engineering",
-        university: buet._id,
-        degree_type: "phd",
-        category: engineering._id,
-        description: "A research-focused program in mechanical engineering.",
-        overview:
-          "Advanced research in thermal systems, energy, and fluid mechanics.",
-        duration_months: 60,
-        duration_display: "5 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 90,
-        application_fee: 50,
-        tuition_fee_local: 100000,
-        tuition_fee_international: 2000,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "per_year",
-        intake_months: [1, 7],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.2 },
-        process_time: 60,
-        work_permit: "Limited work permit options",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Master’s Degree",
-            description: "A master’s degree in engineering or related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.0",
-            reading: "5.5",
-            writing: "5.5",
-            listening: "5.5",
-            speaking: "5.5",
-          },
-        ],
-      },
-      {
-        name: "Diploma in Computer Science",
-        concentration: "",
-        university: buet._id,
-        degree_type: "diploma",
-        category: computerScience._id,
-        description: "A program focusing on computer science fundamentals.",
-        overview: "Covers programming, databases, and networking.",
-        duration_months: 12,
-        duration_display: "1 year",
-        study_mode: "part-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 30,
-        application_fee: 40,
-        tuition_fee_local: 80000,
-        tuition_fee_international: 1500,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "total",
-        intake_months: [1, 7],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.0, minScore: 2.8 },
-        process_time: 30,
-        work_permit: "Not applicable",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "HSC",
-            description: "Higher Secondary Certificate or equivalent.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "5.5",
-            reading: "5.0",
-            writing: "5.0",
-            listening: "5.0",
-            speaking: "5.0",
-          },
-        ],
-      },
-      {
-        name: "Master of Science in Chemical Engineering",
-        concentration: "",
-        university: buet._id,
-        degree_type: "master",
-        category: engineering._id,
-        description: "A graduate program in chemical engineering.",
-        overview:
-          "Covers chemical processes, materials, and industrial applications.",
-        duration_months: 24,
-        duration_display: "2 years",
-        study_mode: "full-time",
-        attendance_type: "on-campus",
-        language_of_instruction: "English",
-        total_credits: 60,
-        application_fee: 50,
-        tuition_fee_local: 150000,
-        tuition_fee_international: 2500,
-        tuition_fee_currency: "BDT",
-        tuition_fee_period: "per_year",
-        intake_months: [1, 7],
-        is_featured: false,
-        is_active: true,
-        gpa_requirement: { type: "cgpa", score: 3.5, minScore: 3.2 },
-        process_time: 45,
-        work_permit: "Limited work permit options",
-        admission_requirements: [
-          {
-            type: "academic",
-            name: "Bachelor’s Degree",
-            description: "A bachelor’s degree in engineering or related field.",
-            mandatory: true,
-          },
-        ],
-        language_requirements: [
-          {
-            test_type: "IELTS",
-            overall_score: "6.0",
-            reading: "5.5",
-            writing: "5.5",
-            listening: "5.5",
-            speaking: "5.5",
-          },
-        ],
-      }
-    );
+  if (buet && engineering) {
+    programsData.push({
+      name: "BSc in Civil Engineering",
+      concentration: "",
+      university: buet._id,
+      degree_type: "bachelor",
+      category: engineering._id,
+      description: "An undergraduate program in civil engineering.",
+      overview:
+        "Covers structural engineering, geotechnical engineering, and construction management.",
+      duration_months: 48,
+      duration_display: "4 years",
+      study_mode: "full-time",
+      attendance_type: "on-campus",
+      language_of_instruction: "English",
+      total_credits: 120,
+      application_fee: 15,
+      tuition_fee_local: 4000,
+      tuition_fee_international: 6000,
+      tuition_fee_currency: "USD",
+      tuition_fee_period: "per_year",
+      intake_months: [7],
+      is_featured: true,
+      is_active: true,
+      gpa_requirement: { type: "gpa", score: 3.5, minScore: 3.2 },
+      process_time: 30,
+      work_permit: "Not applicable",
+      admission_requirements: [
+        {
+          type: "academic",
+          name: "High School Diploma",
+          description:
+            "HSC or equivalent with strong grades in math and physics.",
+          mandatory: true,
+        },
+      ],
+      language_requirements: [
+        {
+          test_type: "IELTS",
+          overall_score: "6.0",
+          reading: "5.5",
+          writing: "5.5",
+          listening: "5.5",
+          speaking: "5.5",
+        },
+        ...defaultLanguageRequirements.filter(
+          (req) => req.test_type !== "IELTS"
+        ),
+      ],
+      faqs: [
+        {
+          question: "What facilities are available for engineering students?",
+          answer:
+            "BUET offers state-of-the-art labs, workshops, and research facilities.",
+        },
+        {
+          question: "Is there an entrance exam?",
+          answer:
+            "Yes, applicants must pass BUET’s competitive entrance examination.",
+        },
+      ],
+    });
   }
-
-  return programsData;
+  return programsData.map((program) => ({
+    ...program,
+    slug: slugify(`${program.name}-${program.university.toString()}`, {
+      lower: true,
+    }),
+  }));
 };
 
-// Database connection function
-const connectDB = async () => {
-  try {
-    const mongoURI = config.database_url as string;
-    await mongoose.connect(mongoURI);
-    console.log("✅ Connected to MongoDB");
-  } catch (error) {
-    console.error("❌ MongoDB connection error:", error);
-    process.exit(1);
+// Function to create scholarships data based on universities and programs
+const createScholarshipsData = (universities: any[], programs: any[]) => {
+  const scholarshipsData: Partial<IScholarship>[] = [];
+  const harvard = universities.find((u) => u.slug === "harvard-university");
+  const stanford = universities.find((u) => u.slug === "stanford-university");
+  const mit = universities.find((u) => u.slug === "mit");
+  const oxford = universities.find((u) => u.slug === "university-of-oxford");
+
+  const harvardCS = programs.find(
+    (p) =>
+      p.name === "Master of Science in Computer Science" &&
+      p.university.toString() === harvard._id.toString()
+  );
+  const harvardMBA = programs.find(
+    (p) =>
+      p.name === "Master of Business Administration" &&
+      p.university.toString() === harvard._id.toString()
+  );
+  const stanfordCS = programs.find(
+    (p) =>
+      p.name === "Bachelor of Science in Computer Science" &&
+      p.university.toString() === stanford._id.toString()
+  );
+  const mitME = programs.find(
+    (p) =>
+      p.name === "Master of Science in Mechanical Engineering" &&
+      p.university.toString() === mit._id.toString()
+  );
+  const oxfordCS = programs.find(
+    (p) =>
+      p.name === "MSc in Computer Science" &&
+      p.university.toString() === oxford._id.toString()
+  );
+
+  if (harvard && harvardCS) {
+    scholarshipsData.push({
+      title: "Harvard CS Excellence Scholarship",
+      university: harvard._id,
+      programs: [harvardCS._id],
+      description:
+        "A merit-based scholarship for outstanding students in the Master of Science in Computer Science program.",
+      amount: "20000",
+      eligibility: "",
+      type: "need-based",
+      deadline: new Date("2025-12-01"),
+    });
   }
+  if (harvard && harvardMBA) {
+    scholarshipsData.push({
+      title: "Harvard MBA Leadership Scholarship",
+      university: harvard._id,
+      programs: [harvardMBA._id],
+      description:
+        "A scholarship for MBA students demonstrating exceptional leadership potential.",
+      amount: "30000",
+      eligibility: "",
+      type: "athletic",
+      deadline: new Date("2025-11-15"),
+    });
+  }
+  if (stanford && stanfordCS) {
+    scholarshipsData.push({
+      title: "Stanford CS Undergraduate Scholarship",
+      university: stanford._id,
+      programs: [stanfordCS._id],
+      description:
+        "A need-based scholarship for undergraduate computer science students.",
+      amount: "15000",
+      eligibility: "",
+      type: "academic",
+      deadline: new Date("2025-12-15"),
+    });
+  }
+  if (mit && mitME) {
+    scholarshipsData.push({
+      title: "MIT Robotics Innovation Scholarship",
+      university: mit._id,
+      programs: [mitME._id],
+      description:
+        "A scholarship for students in the Master of Science in Mechanical Engineering program focusing on robotics.",
+      amount: "25000",
+      type: "merit-based",
+      eligibility: "",
+      deadline: new Date("2025-12-01"),
+    });
+  }
+  if (oxford && oxfordCS) {
+    scholarshipsData.push({
+      title: "Oxford Clarendon Scholarship",
+      university: oxford._id,
+      programs: [oxfordCS._id],
+      description:
+        "A prestigious scholarship for graduate students in the MSc in Computer Science program.",
+      amount: "20000",
+      eligibility: "",
+      deadline: new Date("2025-01-10"),
+      type: "need-based",
+    });
+  }
+  return scholarshipsData.map((scholarship) => ({
+    ...scholarship,
+    slug: slugify(`${scholarship.title}`, {
+      lower: true,
+    }),
+  }));
 };
 
-// Seeder function
+// Main seeding function
 const seedDatabase = async () => {
   try {
-    await connectDB();
+    await mongoose.connect(config.database_url as string);
+    console.log("Connected to MongoDB");
 
-    console.log("🗑️  Clearing existing data...");
     // Clear existing data
-    await Program.deleteMany({});
-    await FieldCategory.deleteMany({});
-    await University.deleteMany({});
     await Country.deleteMany({});
+    await University.deleteMany({});
+    await FieldCategory.deleteMany({});
+    await Program.deleteMany({});
+    await Scholarship.deleteMany({});
 
-    console.log("🌍 Creating countries...");
-    // Create countries
-    const createdCountries = await Country.insertMany(countriesData);
-    console.log(`✅ Created ${createdCountries.length} countries`);
+    // Seed Countries
+    const countries = await Country.insertMany(countriesData);
+    console.log("Countries seeded");
 
-    console.log("📚 Creating field categories...");
-    // Create field categories
-    const createdFieldCategories = await FieldCategory.insertMany(
-      fieldCategoriesData
-    );
-    console.log(`✅ Created ${createdFieldCategories.length} field categories`);
+    // Seed Field Categories
+    const fieldCategories = await FieldCategory.insertMany(fieldCategoriesData);
+    console.log("Field Categories seeded");
 
-    console.log("🏫 Creating universities...");
-    // Create universities
-    const universitiesData = createUniversitiesData(createdCountries);
-    const createdUniversities = await University.insertMany(universitiesData);
-    console.log(`✅ Created ${createdUniversities.length} universities`);
+    // Seed Universities
+    const universitiesData = createUniversitiesData(countries);
+    const universities = await University.insertMany(universitiesData);
+    console.log("Universities seeded");
 
-    console.log("🎓 Creating programs...");
-    // Create programs
-    const programsData = createProgramsData(
-      createdUniversities,
-      createdFieldCategories
-    );
-    const createdPrograms = await Program.insertMany(
-      programsData?.map((p) => ({
-        ...p,
-        slug: slugify(p.name, { trim: true }),
-      }))
-    );
-    console.log(`✅ Created ${createdPrograms.length} programs`);
+    // Seed Programs
+    const programsData = createProgramsData(universities, fieldCategories);
+    const programs = await Program.insertMany(programsData);
+    console.log("Programs seeded");
 
-    console.log("🎉 Database seeding completed successfully!");
+    // Seed Scholarships
+    const scholarshipsData = createScholarshipsData(universities, programs);
+    await Scholarship.insertMany(scholarshipsData);
+    console.log("Scholarships seeded");
 
-    // Display summary
-    console.log("\n📊 Summary:");
-    console.log(`Countries created: ${createdCountries.length}`);
-    console.log(`Field Categories created: ${createdFieldCategories.length}`);
-    console.log(`Universities created: ${createdUniversities.length}`);
-    console.log(`Programs created: ${createdPrograms.length}`);
-
-    // Display countries and their universities
-    for (const country of createdCountries) {
-      const universityCount = createdUniversities.filter(
-        (uni) => uni.country.toString() === country._id.toString()
-      ).length;
-      console.log(`  ${country.name}: ${universityCount} universities`);
-    }
-
-    // Display universities and their programs
-    for (const university of createdUniversities) {
-      const programCount = createdPrograms.filter(
-        (prog) => prog.university.toString() === university._id.toString()
-      ).length;
-      console.log(`  ${university.name}: ${programCount} programs`);
-    }
+    console.log("Database seeding completed successfully");
   } catch (error) {
-    console.error("❌ Error seeding database:", error);
+    console.error("Error seeding database:", error);
   } finally {
-    await mongoose.disconnect();
-    console.log("🔌 Disconnected from MongoDB");
-    process.exit(0);
+    await mongoose.connection.close();
+    console.log("MongoDB connection closed");
   }
 };
 
-// Run the seeder if this file is executed directly
-if (require.main === module) {
-  seedDatabase();
-}
-
-export {
-  seedDatabase,
-  countriesData,
-  createUniversitiesData,
-  createProgramsData,
-};
+seedDatabase();

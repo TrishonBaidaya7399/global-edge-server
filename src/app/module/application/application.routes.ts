@@ -5,15 +5,16 @@ import {
   submitApplication,
   updateApplication,
 } from "./application.controller";
+import { authenticate } from "../../middleware/authenticate";
 const router = express.Router();
 
 // User routes
 router.post("/submit", submitApplication);
 
 // Admin routes (protected by auth middleware)
-router.get("/", getAllApplications);
-router.delete("/:id", deleteApplication);
-router.put("/:id", updateApplication);
+router.get("/", authenticate, getAllApplications);
+router.delete("/:id", authenticate, deleteApplication);
+router.put("/:id", authenticate, updateApplication);
 
 const applicationRoutes = router;
 

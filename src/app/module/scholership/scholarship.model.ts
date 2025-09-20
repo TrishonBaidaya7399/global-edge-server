@@ -3,6 +3,7 @@ import { Schema, model, Document, Types } from "mongoose";
 export interface IScholarship extends Document {
   title: string;
   description: string;
+  slug: string;
   amount: string;
   deadline: Date;
   eligibility: string;
@@ -10,9 +11,8 @@ export interface IScholarship extends Document {
   type: "merit-based" | "need-based" | "athletic" | "academic" | "other";
   university: Types.ObjectId;
   programs: Types.ObjectId[]; // Changed to array to support multiple programs
-  country?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 const scholarshipSchema = new Schema<IScholarship>(
@@ -21,6 +21,11 @@ const scholarshipSchema = new Schema<IScholarship>(
       type: String,
       required: true,
       trim: true,
+    },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
     },
     description: {
       type: String,
@@ -56,10 +61,6 @@ const scholarshipSchema = new Schema<IScholarship>(
       type: [Schema.Types.ObjectId], // Array of references to Program model
       ref: "Program", // Optional, as scholarship may apply to multiple or no specific programs
       default: [],
-    },
-    country: {
-      type: String,
-      trim: true,
     },
   },
   {

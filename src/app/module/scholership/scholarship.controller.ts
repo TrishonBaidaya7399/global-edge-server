@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import { IScholarship, Scholarship } from "./scholarship.model";
+import slugify from "slugify";
 
 // Add a new scholarship
 export const addScholarship = async (
@@ -23,7 +24,10 @@ export const addScholarship = async (
       }
     }
 
-    const newScholarship = new Scholarship(scholarshipData);
+    const newScholarship = new Scholarship({
+      ...scholarshipData,
+      slug: slugify(scholarshipData?.title),
+    });
     const savedScholarship = await newScholarship.save();
     res.status(201).json({
       message: "Scholarship created successfully",

@@ -6,14 +6,15 @@ import {
   getFieldCategory,
   updateFieldCategory,
 } from "./fieldCategory.controller";
+import { authenticate } from "../../middleware/authenticate";
 
 const router = Router();
 
 // Create a new field category
-router.post("/", createFieldCategory);
+router.post("/", authenticate, createFieldCategory);
 
 // Update a field category by ID
-router.patch("/:id", updateFieldCategory);
+router.patch("/:id", authenticate, updateFieldCategory);
 
 // Get a single field category by ID
 router.get("/:id", getFieldCategory);
@@ -21,7 +22,7 @@ router.get("/:id", getFieldCategory);
 // Get all field categories with optional filters
 router.get("/", getAllFieldCategories);
 
-router.delete("/:id", deleteFieldCategory);
+router.delete("/:id", authenticate, deleteFieldCategory);
 
 const CategoryRoutes = router;
 
