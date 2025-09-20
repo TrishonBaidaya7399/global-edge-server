@@ -5,6 +5,7 @@ import CategoryRoutes from "../module/fieldCategory/fieldCategory.routes";
 import programRoutes from "../module/program/program.routes";
 import AuthRoutes from "../module/auth/auth.routes";
 import applicationRoutes from "../module/application/application.routes";
+import UserRoutes from "../module/user/user.routes";
 
 const router = Router();
 
@@ -15,6 +16,7 @@ const moduleRoutes = [
   { path: "/program", route: programRoutes },
   { path: "/application", route: applicationRoutes },
   { path: "/auth", route: AuthRoutes },
+  { path: "/admin", route: UserRoutes },
 ];
 moduleRoutes.forEach((route) => {
   router.use(route.path, route.route);
