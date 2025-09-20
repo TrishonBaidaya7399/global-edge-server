@@ -7,6 +7,6 @@ const router = Router();
 router.get("/", countryController.getCountries);
 router.post("/create", authenticate, countryController.createCountry);
 router.patch("/update/:id", authenticate, countryController.updateCountry);
-router.delete("/:id", authenticate, countryController.updateCountry);
+router.delete("/:id", authenticate, countryController.deleteCountry);
 
 export const CountryRoutes = router;

@@ -6,6 +6,7 @@ import { TCountry } from "./country.interface";
 import AppError from "../../../errors/AppError";
 import { Country } from "./country.model";
 import University from "../university/university.model";
+import slugify from "slugify";
 
 interface GetCountriesQuery {
   page?: string;
@@ -18,11 +19,15 @@ const createCountry = catchAsync(async (req: Request, res: Response) => {
   const payload = req.body as TCountry;
 
   // Validate required fields
-  if (!payload.name || !payload.code || !payload.phone_code || !payload.slug) {
+  if (!payload.name || !payload.code || !payload.phone_code) {
     throw new AppError(
       httpStatus.BAD_REQUEST,
       "Name, code, phone_code, and slug are required fields"
     );
+  }
+
+  if (payload.name) {
+    payload.slug = slugify(payload.name, { trim: true });
   }
 
   // Check if country already exists

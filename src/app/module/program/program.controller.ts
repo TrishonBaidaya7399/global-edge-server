@@ -335,6 +335,8 @@ export const getProgramBySlug = catchAsync(async (req, res) => {
     },
   ]);
 
+  console.log({ program: program[0]?.university });
+
   if (!program) {
     throw new AppError(httpStatus.NOT_FOUND, "Program not found");
   }
