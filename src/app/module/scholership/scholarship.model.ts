@@ -1,15 +1,15 @@
 import { Schema, model, Document, Types } from "mongoose";
 
-interface IScholarship extends Document {
+export interface IScholarship extends Document {
   title: string;
   description: string;
   amount: string;
   deadline: Date;
-  eligibility: string[];
+  eligibility: string;
   applicationLink?: string;
   type: "merit-based" | "need-based" | "athletic" | "academic" | "other";
   university: Types.ObjectId;
-  program?: Types.ObjectId;
+  programs: Types.ObjectId[]; // Changed to array to support multiple programs
   country?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -35,8 +35,8 @@ const scholarshipSchema = new Schema<IScholarship>(
       required: true,
     },
     eligibility: {
-      type: [String], // Array of eligibility criteria
-      default: [],
+      type: String, // Array of eligibility criteria
+      default: "",
     },
     applicationLink: {
       type: String,
@@ -49,13 +49,13 @@ const scholarshipSchema = new Schema<IScholarship>(
     },
     university: {
       type: Schema.Types.ObjectId,
-      ref: "University", // Assuming you have a University model
+      ref: "University", // Reference to University model
       required: true,
     },
-    program: {
-      type: Schema.Types.ObjectId,
-      ref: "Program", // Assuming you have a Program model; optional if scholarship is university-wide
-      required: false,
+    programs: {
+      type: [Schema.Types.ObjectId], // Array of references to Program model
+      ref: "Program", // Optional, as scholarship may apply to multiple or no specific programs
+      default: [],
     },
     country: {
       type: String,

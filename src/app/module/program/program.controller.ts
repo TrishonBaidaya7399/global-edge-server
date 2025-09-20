@@ -276,14 +276,64 @@ export const getProgramById = catchAsync(
 export const getProgramBySlug = catchAsync(async (req, res) => {
   const { slug } = req.params;
 
-  const program = await Program.findOne({ slug })
-    .populate({
-      path: "university",
-      populate: {
-        path: "country", // field inside University schema
+  // const program = await Program.findOne({ slug })
+  //   .populate({
+  //     path: "university",
+  //     populate: {
+  //       path: "country", // field inside University schema
+  //     },
+  //   })
+  //   .populate("category");
+
+  const program = await Program.aggregate([
+    {
+      $match: { slug },
+    },
+    {
+      $lookup: {
+        from: "universities", // collection name of University
+        localField: "university",
+        foreignField: "_id",
+        as: "university",
       },
-    })
-    .populate("category"); // Assuming FieldCategory model has 'name'
+    },
+    { $unwind: { path: "$university", preserveNullAndEmptyArrays: true } }, // if university is always a single document
+
+    // Lookup country inside university
+    {
+      $lookup: {
+        from: "countries", // collection name of Country
+        localField: "university.country",
+        foreignField: "_id",
+        as: "university.country",
+      },
+    },
+    {
+      $unwind: {
+        path: "$university.country",
+        preserveNullAndEmptyArrays: true,
+      },
+    }, // if country is always a single document
+
+    // Lookup category
+    {
+      $lookup: {
+        from: "fieldcategories", // collection name of Category
+        localField: "category",
+        foreignField: "_id",
+        as: "category",
+      },
+    },
+    { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+    {
+      $lookup: {
+        from: "scholarships",
+        localField: "_id",
+        foreignField: "programs",
+        as: "scholarships",
+      },
+    },
+  ]);
 
   if (!program) {
     throw new AppError(httpStatus.NOT_FOUND, "Program not found");
@@ -294,7 +344,7 @@ export const getProgramBySlug = catchAsync(async (req, res) => {
     success: true,
     statusCode: httpStatus.OK,
     message: "Program fetched successfully",
-    data: program,
+    data: program[0],
   });
 });
 

@@ -1,9 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-// Define the secret key for JWT (should be stored in environment variables)
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
-
 // Extend Request interface to include user property
 interface AuthRequest extends Request {
   user?: { userId: string; email: string };
@@ -27,7 +24,7 @@ export const authenticate = async (
     const token = authHeader.split(" ")[1];
 
     // Verify token
-    const decoded = jwt.verify(token, JWT_SECRET) as {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as {
       userId: string;
       email: string;
     };
