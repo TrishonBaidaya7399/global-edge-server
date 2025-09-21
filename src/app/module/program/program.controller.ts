@@ -446,6 +446,7 @@ export const getSearchPrograms = catchAsync(
       page = "1",
       limit = "10",
       sortBy = "duration",
+      university = "",
     }: {
       fieldOfStudy?: string;
       location?: string;
@@ -459,12 +460,11 @@ export const getSearchPrograms = catchAsync(
       page?: string;
       limit?: string;
       sortBy?: "newest" | "duration" | "fee-low" | "fee-high";
+      university?: string;
     } = req.query;
 
     // Initialize aggregation pipeline
     const pipeline: any[] = [];
-
-    console.log({ fieldOfStudy });
 
     // Step 3: Build the match stage for other filters
     const matchStage: any = { is_active: true }; // Only active programs
@@ -552,6 +552,14 @@ export const getSearchPrograms = catchAsync(
       },
       { $unwind: "$category" }
     );
+
+    if (university) {
+      pipeline.push({
+        $match: {
+          "university.slug": university,
+        },
+      });
+    }
 
     // Step 5: Project fields
     pipeline.push({
