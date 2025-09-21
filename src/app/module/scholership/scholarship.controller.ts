@@ -157,21 +157,59 @@ export const getAllScholarships = async (
   res: Response
 ): Promise<void> => {
   try {
-    const { university, type, country, program } = req.query;
+    const {
+      university,
+      type,
+      country,
+      program,
+      page = 1,
+      limit = 10,
+    } = req.query;
+
+    // Convert page and limit to numbers
+    const pageNum = parseInt(page as string, 10);
+    const limitNum = parseInt(limit as string, 10);
+
+    // Validate pagination parameters
+    if (pageNum < 1 || limitNum < 1) {
+      res.status(400).json({
+        message:
+          "Invalid pagination parameters. Page must be >= 1, limit must be between 1 and 100",
+      });
+      return;
+    }
+
     const query: any = {};
 
     if (university) query.university = university;
     if (type) query.type = type;
     if (country) query.country = country;
-    if (program) query.programs = program; // Filter by a specific program ID
+    if (program) query.programs = program;
+
+    // Calculate skip value for pagination
+    const skip = (pageNum - 1) * limitNum;
+
+    // Get total count for pagination metadata
+    const totalCount = await Scholarship.countDocuments(query);
+    const totalPages = Math.ceil(totalCount / limitNum);
 
     const scholarships = await Scholarship.find(query)
       .populate("university", "name")
-      .populate("programs", "name");
+      .populate("programs", "name")
+      .skip(skip)
+      .limit(limitNum);
 
     res.status(200).json({
       message: "Scholarships retrieved successfully",
       data: scholarships,
+      pagination: {
+        currentPage: pageNum,
+        totalPages,
+        totalCount,
+        hasNextPage: pageNum < totalPages,
+        hasPrevPage: pageNum > 1,
+        limit: limitNum,
+      },
     });
   } catch (error) {
     res.status(500).json({
