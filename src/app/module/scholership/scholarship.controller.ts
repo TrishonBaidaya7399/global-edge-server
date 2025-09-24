@@ -150,6 +150,37 @@ export const getScholarshipById = async (
     });
   }
 };
+// Get a scholarship by slug
+export const getScholarshipBySlug = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const { slug } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(slug)) {
+      res.status(400).json({ message: "Invalid scholarship ID" });
+      return;
+    }
+
+    const scholarship = await Scholarship.findOne({slug})
+      .populate("university", "name") 
+      .populate("programs", "name"); 
+    if (!scholarship) {
+      res.status(404).json({ message: "Scholarship not found" });
+      return;
+    }
+
+    res.status(200).json({
+      message: "Scholarship retrieved successfully",
+      data: scholarship,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error retrieving scholarship",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+};
 
 // Get all scholarships with optional filters
 export const getAllScholarships = async (
@@ -194,8 +225,8 @@ export const getAllScholarships = async (
     const totalPages = Math.ceil(totalCount / limitNum);
 
     const scholarships = await Scholarship.find(query)
-      .populate("university", "name")
-      .populate("programs", "name")
+      .populate("university", "name slug")
+      .populate("programs", "name slug")
       .skip(skip)
       .limit(limitNum);
 
