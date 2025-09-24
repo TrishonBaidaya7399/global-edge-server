@@ -13,8 +13,8 @@ export const submitApplication = catchAsync(
       !payload.name ||
       !payload.email ||
       !payload.country ||
-      !payload.program ||
-      !payload.university
+      !payload.program
+      // !payload.university
     ) {
       throw new AppError(
         httpStatus.BAD_REQUEST,

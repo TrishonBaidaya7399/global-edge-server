@@ -10,6 +10,8 @@ export interface IApplication extends Document {
   message: string;
   nid?: string;
   highestEducationalCertificate?: string;
+  passportInfo?: string;
+  whiteBackgroundPhoto?: string;
   additionalDocuments?: string[];
   status: "pending" | "approved" | "rejected";
   is_active?: boolean;

@@ -8,14 +8,16 @@ const applicationSchema = new Schema<IApplication>(
     phoneNumber: { type: String, required: true },
     country: { type: Schema.Types.ObjectId, ref: "Country", required: true },
     program: { type: Schema.Types.ObjectId, ref: "Program", required: true },
-    university: {
-      type: Schema.Types.ObjectId,
-      ref: "University",
-      required: true,
-    },
+    // university: {
+    //   type: Schema.Types.ObjectId,
+    //   ref: "University",
+    //   required: true,
+    // },
     message: { type: String },
     nid: { type: String },
     highestEducationalCertificate: { type: String },
+    whiteBackgroundPhoto: { type: String },
+    passportInfo: { type: String },
     additionalDocuments: [{ type: String }],
     status: {
       type: String,
