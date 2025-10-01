@@ -19,13 +19,17 @@ const catchAsync_1 = __importDefault(require("../../utils/catchAsync"));
 const AppError_1 = __importDefault(require("../../../errors/AppError"));
 const country_model_1 = require("./country.model");
 const university_model_1 = __importDefault(require("../university/university.model"));
+const slugify_1 = __importDefault(require("slugify"));
 // Create Country
 const createCountry = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const payload = req.body;
     // Validate required fields
-    if (!payload.name || !payload.code || !payload.phone_code || !payload.slug) {
+    if (!payload.name || !payload.code || !payload.phone_code) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Name, code, phone_code, and slug are required fields");
+    }
+    if (payload.name) {
+        payload.slug = (0, slugify_1.default)(payload.name, { trim: true });
     }
     // Check if country already exists
     const exists = yield country_model_1.Country.findOne({

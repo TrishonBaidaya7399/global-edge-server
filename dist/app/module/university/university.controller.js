@@ -12,13 +12,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getCities = exports.getSingleUniversityById = exports.getSingleUniversity = exports.getUniversities = exports.createUniversity = void 0;
+exports.deleteUniversity = exports.getCities = exports.getSingleUniversityById = exports.getSingleUniversity = exports.getUniversities = exports.updateUniversity = exports.createUniversity = void 0;
 const mongoose_1 = require("mongoose");
 const university_model_1 = __importDefault(require("./university.model"));
 const slugify_1 = __importDefault(require("slugify"));
 const catchAsync_1 = __importDefault(require("../../utils/catchAsync"));
 const AppError_1 = __importDefault(require("../../../errors/AppError"));
 const http_status_1 = __importDefault(require("http-status"));
+const program_mode_1 = require("../program/program.mode");
 // Create University Controller
 exports.createUniversity = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { name, short_name, country, city, state_province, logo_url, banner_image_url, website_url, established_year, university_type, accreditation, ranking_national, ranking_international, total_students, international_students, description, facilities, is_featured, is_active, } = req.body;
@@ -74,6 +75,78 @@ exports.createUniversity = (0, catchAsync_1.default)((req, res) => __awaiter(voi
         data: savedUniversity,
     });
 }));
+exports.updateUniversity = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const { name, short_name, country, city, state_province, logo_url, banner_image_url, website_url, established_year, university_type, accreditation, ranking_national, ranking_international, total_students, international_students, description, facilities, is_featured, is_active, } = req.body;
+    // Validate ID format
+    if (!mongoose_1.Types.ObjectId.isValid(id)) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Invalid university ID format");
+    }
+    // Check if university exists
+    const university = yield university_model_1.default.findById(id);
+    if (!university) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "University not found");
+    }
+    // Validate university_type if provided
+    if (university_type) {
+        const validUniversityTypes = ["public", "private", "international"];
+        if (!validUniversityTypes.includes(university_type)) {
+            throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "University type must be one of: public, private, international");
+        }
+    }
+    // Validate country ID if provided
+    if (country && !mongoose_1.Types.ObjectId.isValid(country)) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Invalid country ID format");
+    }
+    // Update fields
+    if (name)
+        university.name = name;
+    if (short_name)
+        university.short_name = short_name;
+    if (country)
+        university.country = country;
+    if (city)
+        university.city = city;
+    if (state_province)
+        university.state_province = state_province;
+    if (logo_url)
+        university.logo_url = logo_url;
+    if (banner_image_url)
+        university.banner_image_url = banner_image_url;
+    if (website_url)
+        university.website_url = website_url;
+    if (established_year)
+        university.established_year = established_year;
+    if (university_type)
+        university.university_type = university_type;
+    if (accreditation)
+        university.accreditation = accreditation;
+    if (ranking_national)
+        university.ranking_national = ranking_national;
+    if (ranking_international)
+        university.ranking_international = ranking_international;
+    if (total_students)
+        university.total_students = total_students;
+    if (international_students)
+        university.international_students = international_students;
+    if (description)
+        university.description = description;
+    if (facilities)
+        university.facilities = facilities;
+    if (typeof is_featured === "boolean")
+        university.is_featured = is_featured;
+    if (typeof is_active === "boolean")
+        university.is_active = is_active;
+    // Save updated university
+    const updatedUniversity = yield university.save();
+    // Send response
+    res.status(http_status_1.default.OK).json({
+        success: true,
+        statusCode: http_status_1.default.OK,
+        message: "University updated successfully",
+        data: updatedUniversity,
+    });
+}));
 exports.getUniversities = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { page = "1", limit = "10", search = "", select, } = req.query;
     // Parse pagination parameters
@@ -103,6 +176,7 @@ exports.getUniversities = (0, catchAsync_1.default)((req, res) => __awaiter(void
     const universities = yield university_model_1.default.find(query)
         .populate("country") // Assuming country is a reference field
         .select(thisSelect)
+        .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limitNumber)
         .lean();
@@ -154,5 +228,31 @@ exports.getCities = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
         statusCode: http_status_1.default.OK,
         message: "Cities retrived successfully",
         data: cities,
+    });
+}));
+exports.deleteUniversity = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    // Validate ID format
+    if (!mongoose_1.Types.ObjectId.isValid(id)) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Invalid university ID format");
+    }
+    // Check if university exists
+    const university = yield university_model_1.default.findById(id);
+    if (!university) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "University not found");
+    }
+    // Check if there are any programs associated with this university
+    const programCount = yield program_mode_1.Program.countDocuments({ university: id });
+    if (programCount > 0) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, `Cannot delete university because it has ${programCount} associated program(s)`);
+    }
+    // Delete the university
+    yield university_model_1.default.findByIdAndDelete(id);
+    // Send response
+    res.status(http_status_1.default.OK).json({
+        success: true,
+        statusCode: http_status_1.default.OK,
+        message: "University deleted successfully",
+        data: null,
     });
 }));

@@ -3,6 +3,40 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Program = void 0;
 const mongoose_1 = require("mongoose");
+const DEFAULT_REQUIREMENTS = {
+    IELTS: {
+        test_type: "IELTS",
+        overall_score: "",
+        reading: "",
+        writing: "",
+        listening: "",
+        speaking: "",
+    },
+    TOEFL: {
+        test_type: "TOEFL",
+        overall_score: "",
+        reading: "",
+        writing: "",
+        listening: "",
+        speaking: "",
+    },
+    PTE: {
+        test_type: "PTE",
+        overall_score: "",
+        reading: "",
+        writing: "",
+        listening: "",
+        speaking: "",
+    },
+    DUOLINGO: {
+        test_type: "DUOLINGO",
+        overall_score: "",
+        reading: "",
+        writing: "",
+        listening: "",
+        speaking: "",
+    },
+};
 // Mongoose Schema for Program
 const ProgramSchema = new mongoose_1.Schema({
     name: { type: String, required: true },
@@ -82,7 +116,49 @@ const ProgramSchema = new mongoose_1.Schema({
             speaking: { type: String, default: "" },
         },
     ],
+    process_time: {
+        type: Number,
+    },
+    work_permit: {
+        type: String,
+        default: "",
+    },
+    gpa_requirement: {
+        type: {
+            type: String,
+            enum: ["cgpa", "gpa"],
+            required: true,
+        },
+        score: {
+            type: Number,
+            required: true,
+        },
+        minScore: {
+            type: Number,
+            required: true,
+        },
+    },
+    faqs: [
+        {
+            question: { type: String, required: true },
+            answer: { type: String, required: true },
+        },
+    ],
 }, { timestamps: true } // Automatically add createdAt and updatedAt
 );
+ProgramSchema.pre("validate", function (next) {
+    // Ensure language_requirements array exists
+    if (!this.language_requirements) {
+        this.language_requirements = [];
+    }
+    const existingTestTypes = this.language_requirements.map((req) => req.test_type);
+    const allTestTypes = ["IELTS", "TOEFL", "PTE", "DUOLINGO"];
+    allTestTypes.forEach((testType) => {
+        if (!existingTestTypes.includes(testType)) {
+            this.language_requirements.push(DEFAULT_REQUIREMENTS[testType]);
+        }
+    });
+    next();
+});
 // Export the Mongoose model
 exports.Program = (0, mongoose_1.model)("Program", ProgramSchema);

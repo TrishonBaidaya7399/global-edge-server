@@ -15,6 +15,7 @@ router.put("/:id", program_controller_1.updateProgram);
 router.get("/get-program-by-id/:id", program_controller_1.getProgramById);
 // Get a single program by slug
 router.get("/get-program-by-slug/:slug", program_controller_1.getProgramBySlug);
+router.get("/all-slugs", program_controller_1.getAllProgramSlugs);
 router.get("/search", program_controller_1.getSearchPrograms);
 // Delete a program by ID
 router.delete("/:id", program_controller_1.deleteProgram);

@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getSearchPrograms = exports.getAllPrograms = exports.deleteProgram = exports.getProgramBySlug = exports.getProgramById = exports.updateProgram = exports.createProgram = void 0;
+exports.getAllProgramSlugs = exports.getSearchPrograms = exports.getAllPrograms = exports.deleteProgram = exports.getProgramBySlug = exports.getProgramById = exports.updateProgram = exports.createProgram = void 0;
 const http_status_1 = __importDefault(require("http-status"));
 const mongoose_1 = require("mongoose");
 const catchAsync_1 = __importDefault(require("../../utils/catchAsync"));
@@ -23,7 +23,7 @@ const fieldCategory_model_1 = require("../fieldCategory/fieldCategory.model");
 const university_model_1 = __importDefault(require("../university/university.model"));
 const mongodb_1 = require("mongodb");
 exports.createProgram = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { name, concentration, university, degree_type, category, description, overview, average_living_cost, duration_months, duration_display, study_mode, attendance_type, language_of_instruction, total_credits, application_fee, tuition_fee_local, tuition_fee_international, tuition_fee_currency, tuition_fee_period, intake_months, is_featured, is_active, tution_info, admission_requirements, language_requirements, } = req.body;
+    const { name, process_time, work_permit, gpa_requirement, concentration, university, degree_type, category, description, overview, average_living_cost, duration_months, duration_display, study_mode, attendance_type, language_of_instruction, total_credits, application_fee, tuition_fee_local, tuition_fee_international, tuition_fee_currency, tuition_fee_period, intake_months, is_featured, is_active, tution_info, admission_requirements, language_requirements, faqs, } = req.body;
     // Validate required fields
     if (!name) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Name is required");
@@ -45,6 +45,9 @@ exports.createProgram = (0, catchAsync_1.default)((req, res) => __awaiter(void 0
     if (!duration_months) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Duration months is required");
     }
+    if (!gpa_requirement) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "GPA requirments information is required");
+    }
     // Validate ObjectIds
     if (!mongoose_1.Types.ObjectId.isValid(university)) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Invalid university format");
@@ -64,6 +67,9 @@ exports.createProgram = (0, catchAsync_1.default)((req, res) => __awaiter(void 0
         concentration: concentration || "",
         university,
         degree_type,
+        work_permit,
+        gpa_requirement,
+        process_time,
         category,
         description: description || "",
         overview: overview || "",
@@ -85,6 +91,7 @@ exports.createProgram = (0, catchAsync_1.default)((req, res) => __awaiter(void 0
         is_active: is_active !== null && is_active !== void 0 ? is_active : true,
         admission_requirements: admission_requirements || [],
         language_requirements: language_requirements || [],
+        faqs: faqs || [],
     });
     // Save to database
     const savedProgram = yield program.save();
@@ -105,7 +112,7 @@ exports.updateProgram = (0, catchAsync_1.default)((req, res) => __awaiter(void 0
     if (!program) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Program not found");
     }
-    const { name, concentration, university, degree_type, category, tution_info, description, overview, duration_months, duration_display, study_mode, attendance_type, language_of_instruction, total_credits, application_fee, tuition_fee_local, tuition_fee_international, tuition_fee_currency, tuition_fee_period, intake_months, is_featured, is_active, average_living_cost, admission_requirements, language_requirements, } = req.body;
+    const { name, concentration, university, degree_type, work_permit, gpa_requirement, process_time, category, tution_info, description, overview, duration_months, duration_display, study_mode, attendance_type, language_of_instruction, total_credits, application_fee, tuition_fee_local, tuition_fee_international, tuition_fee_currency, tuition_fee_period, intake_months, is_featured, is_active, average_living_cost, admission_requirements, language_requirements, faqs, } = req.body;
     // Update fields if provided
     if (name)
         program.name = name;
@@ -127,6 +134,12 @@ exports.updateProgram = (0, catchAsync_1.default)((req, res) => __awaiter(void 0
     }
     if (description !== undefined)
         program.description = description;
+    if (process_time !== undefined)
+        program.process_time = process_time;
+    if (gpa_requirement !== undefined)
+        program.gpa_requirement = gpa_requirement;
+    if (work_permit !== undefined)
+        program.work_permit = work_permit;
     if (average_living_cost !== undefined)
         program.average_living_cost = average_living_cost;
     if (tution_info !== undefined)
@@ -165,6 +178,8 @@ exports.updateProgram = (0, catchAsync_1.default)((req, res) => __awaiter(void 0
         program.admission_requirements = admission_requirements;
     if (language_requirements)
         program.language_requirements = language_requirements;
+    if (faqs)
+        program.faqs = faqs;
     // Save updated program
     const updatedProgram = yield program.save();
     // Send response
@@ -195,10 +210,64 @@ exports.getProgramById = (0, catchAsync_1.default)((req, res) => __awaiter(void 
     });
 }));
 exports.getProgramBySlug = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
     const { slug } = req.params;
-    const program = yield program_mode_1.Program.findOne({ slug })
-        .populate("university") // Assuming University model has 'name'
-        .populate("category"); // Assuming FieldCategory model has 'name'
+    // const program = await Program.findOne({ slug })
+    //   .populate({
+    //     path: "university",
+    //     populate: {
+    //       path: "country", // field inside University schema
+    //     },
+    //   })
+    //   .populate("category");
+    const program = yield program_mode_1.Program.aggregate([
+        {
+            $match: { slug },
+        },
+        {
+            $lookup: {
+                from: "universities", // collection name of University
+                localField: "university",
+                foreignField: "_id",
+                as: "university",
+            },
+        },
+        { $unwind: { path: "$university", preserveNullAndEmptyArrays: true } }, // if university is always a single document
+        // Lookup country inside university
+        {
+            $lookup: {
+                from: "countries", // collection name of Country
+                localField: "university.country",
+                foreignField: "_id",
+                as: "university.country",
+            },
+        },
+        {
+            $unwind: {
+                path: "$university.country",
+                preserveNullAndEmptyArrays: true,
+            },
+        }, // if country is always a single document
+        // Lookup category
+        {
+            $lookup: {
+                from: "fieldcategories", // collection name of Category
+                localField: "category",
+                foreignField: "_id",
+                as: "category",
+            },
+        },
+        { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+        {
+            $lookup: {
+                from: "scholarships",
+                localField: "_id",
+                foreignField: "programs",
+                as: "scholarships",
+            },
+        },
+    ]);
+    console.log({ program: (_a = program[0]) === null || _a === void 0 ? void 0 : _a.university });
     if (!program) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Program not found");
     }
@@ -207,7 +276,7 @@ exports.getProgramBySlug = (0, catchAsync_1.default)((req, res) => __awaiter(voi
         success: true,
         statusCode: http_status_1.default.OK,
         message: "Program fetched successfully",
-        data: program,
+        data: program[0],
     });
 }));
 exports.deleteProgram = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
@@ -264,10 +333,9 @@ exports.getAllPrograms = (0, catchAsync_1.default)((req, res) => __awaiter(void 
     });
 }));
 exports.getSearchPrograms = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { fieldOfStudy, location, tuitionFeeMin, tuitionFeeMax, durationMax, durationMin, studyMode, attendance, degreeType, page = "1", limit = "10", sortBy = "duration", } = req.query;
+    const { fieldOfStudy, location, tuitionFeeMin, tuitionFeeMax, durationMax, durationMin, studyMode, attendance, degreeType, page = "1", limit = "10", sortBy = "duration", university = "", } = req.query;
     // Initialize aggregation pipeline
     const pipeline = [];
-    console.log({ fieldOfStudy });
     // Step 3: Build the match stage for other filters
     const matchStage = { is_active: true }; // Only active programs
     // Step 1: Match FieldCategory by slug if fieldOfStudy is provided
@@ -329,10 +397,18 @@ exports.getSearchPrograms = (0, catchAsync_1.default)((req, res) => __awaiter(vo
             as: "category",
         },
     }, { $unwind: "$category" });
+    if (university) {
+        pipeline.push({
+            $match: {
+                "university.slug": university,
+            },
+        });
+    }
     // Step 5: Project fields
     pipeline.push({
         $project: {
             name: 1,
+            slug: 1,
             concentration: 1,
             "university._id": 1,
             "university.name": 1,
@@ -358,6 +434,9 @@ exports.getSearchPrograms = (0, catchAsync_1.default)((req, res) => __awaiter(vo
             intake_months: 1,
             is_featured: 1,
             is_active: 1,
+            gpa_requirement: 1,
+            work_permit: 1,
+            process_time: 1,
             admission_requirements: 1,
             language_requirements: 1,
             createdAt: 1,
@@ -407,5 +486,14 @@ exports.getSearchPrograms = (0, catchAsync_1.default)((req, res) => __awaiter(vo
             limit: limitNum,
             total,
         },
+    });
+}));
+exports.getAllProgramSlugs = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const programs = yield program_mode_1.Program.find().select("slug updatedAt");
+    res.status(http_status_1.default.OK).json({
+        success: true,
+        statusCode: http_status_1.default.OK,
+        message: "Program fetched successfully",
+        data: programs,
     });
 }));

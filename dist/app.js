@@ -15,7 +15,9 @@ app.use((0, cors_1.default)({
         "http://localhost:3002",
         "https://gadget-grid-admin.vercel.app",
         "http://localhost:3000",
+        "http://localhost:3002",
         "http://192.168.0.112:3000",
+        "http://192.168.0.112:3002",
     ],
     credentials: true,
 }));
