@@ -144,6 +144,7 @@ export const getScholarshipById = async (
       data: scholarship,
     });
   } catch (error) {
+    console.log(error);
     res.status(500).json({
       message: "Error retrieving scholarship",
       error: error instanceof Error ? error.message : "Unknown error",
@@ -157,14 +158,10 @@ export const getScholarshipBySlug = async (
 ): Promise<void> => {
   try {
     const { slug } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(slug)) {
-      res.status(400).json({ message: "Invalid scholarship ID" });
-      return;
-    }
 
-    const scholarship = await Scholarship.findOne({slug})
-      .populate("university", "name") 
-      .populate("programs", "name"); 
+    const scholarship = await Scholarship.findOne({ slug })
+      .populate("university", "name slug")
+      .populate("programs", "name slug");
     if (!scholarship) {
       res.status(404).json({ message: "Scholarship not found" });
       return;
@@ -175,6 +172,7 @@ export const getScholarshipBySlug = async (
       data: scholarship,
     });
   } catch (error) {
+    console.log(error);
     res.status(500).json({
       message: "Error retrieving scholarship",
       error: error instanceof Error ? error.message : "Unknown error",
