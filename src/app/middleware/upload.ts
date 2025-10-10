@@ -21,6 +21,7 @@ const upload = multer({
     bucket: config.aws_bucket_name || "your-bucket-name",
     acl: "public-read", // Adjust based on your needs
     contentType: multerS3.AUTO_CONTENT_TYPE,
+    serverSideEncryption: "AES256",
     metadata: function (
       req: Request,
       file: Express.Multer.File,
