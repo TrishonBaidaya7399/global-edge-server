@@ -67,7 +67,7 @@ export const getAllApplications = catchAsync(
     }
 
     const result = await Application.find(query)
-      .populate("country program university")
+      .populate("program")
       .sort({ createdAt: -1 })
       .skip((Number(page) - 1) * Number(limit))
       .limit(Number(limit));

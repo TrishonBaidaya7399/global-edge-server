@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../../middleware/authenticate";
 import { uploadController } from "./upload.controller";
-import { uploadImage } from "../../middleware/upload";
+import { uploadDocument, uploadImage } from "../../middleware/upload";
 
 const router = Router();
 
@@ -11,6 +11,6 @@ router.post(
   uploadImage,
   uploadController.uploadImage
 );
-// router.post("/upload-document", uploadController.uploadDocument);
+router.post("/upload-document", uploadDocument, uploadController.uploadImage);
 
 export const UploadRoutes = router;
