@@ -7,6 +7,7 @@ import AuthRoutes from "../module/auth/auth.routes";
 import applicationRoutes from "../module/application/application.routes";
 import UserRoutes from "../module/user/user.routes";
 import ScholarshipRoutes from "../module/scholership/scholarship.routes";
+import { UploadRoutes } from "../module/upload/upload.routes";
 
 const router = Router();
 
@@ -19,6 +20,7 @@ const moduleRoutes = [
   { path: "/auth", route: AuthRoutes },
   { path: "/admin", route: UserRoutes },
   { path: "/scholarship", route: ScholarshipRoutes },
+  { path: "/upload", route: UploadRoutes },
 ];
 moduleRoutes.forEach((route) => {
   router.use(route.path, route.route);
